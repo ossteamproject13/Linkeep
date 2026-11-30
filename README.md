@@ -1,101 +1,65 @@
+# 오픈소스 스튜디오 01분반
 
-<a href="https://linksnatch.pages.dev">
-  <div align="center">
-    <img alt="LinkSnatch" src="public/icon.svg" width="80">
-  </div>
-  <h1 align="center">LinkSnatch</h1>
-</a>
+팀명: 나도
 
-<p align="center">
-  An effortlessly simple bookmarks app that lets you save the links on your device on the go.
-</p>
+22300705 / 조나은
 
-![](/public/linksnatch-cover.png)
+22300650 / 전도원
 
-## Introduction
+## Team Project. Linkeep (링킵)
 
-This is a dead simple bookmarks app that lets you save the links on your device on the go.
+## Deployment
 
-I built [LinkSnatch](https://linksnatch.pages.dev) because I wanted something really simple to save links that I wanted to read later. I didn't want to have to sign up for an account, I didn't want to have to install a browser extension, and I didn't want to have to use a bookmarking service that was going to track me. I wanted something pretty simple that just works. And here I am!
+GitHub URL: https://github.com/ossteamproject13/Linkeep
 
-The app is fairly opinionated and comes with a set of bare minimum features I would need:
+Vercel URL: https://linkeep-nado.vercel.app/
 
-- A beautiful interface with minimal distractions.
-- Extracts URL metadata using [jsonlink.io](https://jsonlink.io) and saves it to the browser's local storage.
-- Save and search links all from a single place.
-- Dark mode.
-- It doesn't track you.
-- No signup needed.
-- It doesn't require you to install a browser extension.
-- It's open source.
-  
-I started building it to solve my own itch but later realized that someone might be in need of something like this. And so, I decided to set it free out in the wild!
+## Project Information
 
-> Read the story: [Building LinkSnatch](https://www.amitmerchant.com/building-a-bookmarks-app-with-nextjs-and-tailwind-css/)
+프로젝트 소개: 링크를 저장하면 AI가 내용을 세 줄로 요약하고 태그를 붙여 주는 북마크 웹앱이다. 수업 자료, 기술 블로그, GitHub 저장소를 자주 저장하는 대학생과 개발 입문자가 저장한 링크를 쉽게 다시 찾을 수 있도록 하는 것이 1차적 목표이며, 나이에 따라 다른 공공 데이터 api를 사용하여 나이대에 맞는 정책 및 문서를 표시하여 도움을 주는 것을 2차적 목표로 한다.
 
-## Tech Stack
+주요 기능:
 
-- [Next.js](https://nextjs.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Preline](https://preline.co/index.html)
-- [jsonlink.io](https://jsonlink.io)
-- [React Hot Toast](https://react-hot-toast.com/)
-- [AutoAnimate](https://auto-animate.formkit.com/)
+1. 링크 저장, 검색, 복사, 삭제
+2. 북마크 내보내기/가져오기, 다크모드
+3. 로그인: 등록된 계정만 사용할 수 있다.
+4. AI(BizRouter LLM API)로 세 줄 요약과 태그 생성
 
-## Development
+원본 프로젝트: LinkSnatch
 
-First, clone the repository.
+원본 GitHub URL: https://github.com/amitmerchant1990/linksnatch
 
-```bash  
-git clone git@github.com:amitmerchant1990/linksnatch.git
-```
+License: MIT License (Copyright (c) 2023 Amit Merchant)
 
-Then install the dependencies.
+- 원본 LICENSE.md 파일을 그대로 유지했다.
+
+## Installation
+
+Node.js 20 이상이 필요하다.
 
 ```bash
+git clone https://github.com/ossteamproject13/Linkeep.git
+cd Linkeep
 npm install
 ```
 
-Go to [jsonlink.io](https://jsonlink.io) and get your API key. Then, create a `.env.local` file in the root of the project and add the following.
+프로젝트 루트에 `.env.local` 파일을 만들고 아래 값을 넣는다.
 
 ```env
-JSONLINK_API_KEY=add_your_api_key_here
+BIZROUTER_API_KEY=BizRouter에서 발급받은 API 키
+ACCESS_CODE=임의의 긴 문자열
 ```
-
-Finally, run the development server.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see LinkSnatch in action.
+http://localhost:3000 에 접속한 뒤 로그인한다.
 
-## Community
+## Changes
 
-- [docker-linksnatch](https://github.com/varunsridharan/docker-linksnatch) - A dockerized version of LinkSnatch directly installable from [Docker Hub](https://hub.docker.com/) and [GitHub Container Registry](https://github.com/features/packages) by [@varunsridharan](https://github.com/varunsridharan).
-- [linksnatch-docker](https://github.com/obiequack/linksnatch-docker/) - A docker setup repository for LinkSnatch by [@obiequack](https://github.com/obiequack).
-
-## Support
-
-<a href="https://paypal.me/AmitMerchant" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/purple_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
-
-<p>Or</p> 
-
-[Become a GitHub Sponsor](https://github.com/sponsors/amitmerchant1990)
-
-## License
-
-MIT
-
----
-
-> [amitmerchant.com](https://www.amitmerchant.com) &nbsp;&middot;&nbsp;
-> GitHub [@amitmerchant1990](https://github.com/amitmerchant1990) &nbsp;&middot;&nbsp;
-> Twitter [@amit_merchant](https://twitter.com/amit_merchant)
-
-
-
+1. API 키 숨기기: 브라우저가 외부 API를 직접 호출해서 API 키가 노출되던 문제를 서버 함수(/api/analyze)로 옮겨 해결했다.
+2. 서버에서 제목/본문 추출: 외부 서비스 jsonlink.io 대신 서버가 페이지 HTML을 직접 받아 cheerio로 제목과 본문을 추출한다.
+3. AI 요약/태그 생성: 추출한 본문을 BizRouter로 보내 세 줄 요약과 태그(뉴스, 개발, 디자인, 학습, 영상, 쇼핑, 생활, 기타 중 하나)를 받는다. AI가 실패해도 북마크는 제목으로 저장된다.
+4. 로그인: 로그인 화면을 추가하고, 로그인하지 않으면 메인 화면에 들어갈 수 없게 했다.
+5. 로그인 서버 확인 및 접근 코드: 비밀번호 확인을 서버(/api/login)로 옮기고, 로그인한 사용자만 AI 분석 API를 사용할 수 있게 했다.
