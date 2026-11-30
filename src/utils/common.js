@@ -45,14 +45,21 @@ export const fetchUrlMetadata = async (url) => {
     let data
 
     try {
-        const params = new URLSearchParams({ url: href })
+        // 로그인할 때 받은 접근 코드를 함께 보낸다
+        const code = sessionStorage.getItem('linkeepAccessCode') ?? ''
+        const params = new URLSearchParams({ url: href, code })
         const response = await fetch('/api/analyze?' + params, { signal: controller.signal })
 
+        if (response.status === 401) throw new Error('Unauthorized')
         if (!response.ok) throw new Error('Metadata request failed')
 
         data = await response.json()
     } catch (error) {
-        toast.error('Could not load the title. Saving the URL instead.')
+        if (error.message === 'Unauthorized') {
+            toast.error('접근 코드가 올바르지 않습니다.')
+        } else {
+            toast.error('Could not load the title. Saving the URL instead.')
+        }
     } finally {
         clearTimeout(timeout)
     }
