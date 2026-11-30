@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { dummyUsers } from '@/data/users'
 
 const AuthContext = createContext(null)
 const SESSION_KEY = 'linkeepUser'
+const CODE_KEY = 'linkeepAccessCode'
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null)
@@ -11,11 +11,10 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         try {
             const storedUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null')
-            const account = dummyUsers.find(account =>
-                account.id === storedUser?.id && account.age === storedUser?.age
-            )
+            const storedCode = sessionStorage.getItem(CODE_KEY)
 
-            setUser(account ? { id: account.id, age: account.age } : null)
+            // 사용자 정보와 접근 코드가 모두 있어야 로그인 상태로 본다
+            setUser(storedUser && storedCode ? storedUser : null)
         } catch (error) {
             setUser(null)
         } finally {
@@ -23,15 +22,19 @@ export function AuthProvider({ children }) {
         }
     }, [])
 
-    function login(id, password) {
-        const account = dummyUsers.find(account =>
-            account.id === id.trim() && account.password === password
-        )
+    // 아이디와 비밀번호는 서버(/api/login)에서 확인한다
+    async function login(id, password) {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, password }),
+        })
 
-        if (!account) return false
+        if (!response.ok) return false
 
-        const loggedInUser = { id: account.id, age: account.age }
+        const { user: loggedInUser, accessCode } = await response.json()
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(loggedInUser))
+        sessionStorage.setItem(CODE_KEY, accessCode)
         setUser(loggedInUser)
         return true
     }
@@ -39,6 +42,7 @@ export function AuthProvider({ children }) {
     function logout() {
         try {
             sessionStorage.removeItem(SESSION_KEY)
+            sessionStorage.removeItem(CODE_KEY)
         } catch (error) {
             // Storage can be unavailable; still end the in-memory session.
         }
