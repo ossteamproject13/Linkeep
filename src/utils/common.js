@@ -31,7 +31,9 @@ export function readStoredLinks() {
 
         return links.filter(link =>
             link && typeof link.id === 'string' && typeof link.url === 'string' &&
-            (link.title == null || typeof link.title === 'string')
+            (link.title == null || typeof link.title === 'string') &&
+            (link.summary == null || typeof link.summary === 'string') &&
+            (link.tag == null || typeof link.tag === 'string')
         )
     } catch (error) {
         return []
