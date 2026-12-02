@@ -56,6 +56,11 @@ export const fetchUrlMetadata = async (url) => {
         if (!response.ok) throw new Error('Metadata request failed')
 
         data = await response.json()
+
+        // 제목은 받았지만 AI 요약이 실패한 경우
+        if (typeof data?.summary !== 'string') {
+            toast.error('요약을 만들지 못했습니다. 제목만 저장합니다.')
+        }
     } catch (error) {
         if (error.message === 'Unauthorized') {
             toast.error('접근 코드가 올바르지 않습니다.')

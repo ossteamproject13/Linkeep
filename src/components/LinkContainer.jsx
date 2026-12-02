@@ -19,8 +19,10 @@ export function LinkContainer({
             </p>
 
             {/* AI 요약과 태그 */}
-            {link.summary && (
+            {link.summary ? (
                 <p style={{ whiteSpace: 'pre-line' }}>{link.summary}</p>
+            ) : (
+                <p>요약 없음</p>
             )}
             {link.tag && (
                 <p>#{link.tag}</p>
