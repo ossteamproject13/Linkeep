@@ -69,6 +69,9 @@ export const fetchUrlMetadata = async (url) => {
         id: Math.random().toString(36).slice(2, 10),
         title: typeof data?.title === 'string' && data.title.trim() ? data.title : href,
         url: href,
+        // AI 요약과 태그 (AI가 실패하면 저장하지 않음)
+        summary: typeof data?.summary === 'string' ? data.summary : undefined,
+        tag: typeof data?.tag === 'string' ? data.tag : undefined,
         timestamp: Math.floor(Date.now() / 1000),
     }
 
