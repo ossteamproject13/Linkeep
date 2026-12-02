@@ -46,6 +46,112 @@ input {
     color: inherit;
 }
 
+/* 헤더 */
+.header {
+    border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.header-menu {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 14px;
+    color: var(--text-sub);
+}
+
+.header-menu a,
+.header-menu button {
+    color: var(--text-sub);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 8px 0;
+    cursor: pointer;
+}
+
+.header-menu a:hover,
+.header-menu button:hover {
+    color: var(--text);
+}
+
+/* 테마 선택 (헤더의 달/해 버튼과 펼쳐지는 메뉴) */
+.theme {
+    position: relative;
+}
+
+.theme-button {
+    display: flex;
+    align-items: center;
+    background: none;
+    border: 0;
+    padding: 8px;
+    color: var(--text-sub);
+    cursor: pointer;
+}
+
+.theme-button:hover {
+    color: var(--text);
+}
+
+.theme-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    margin-top: 8px;
+    padding: 6px;
+    min-width: 200px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+}
+
+.theme-menu button {
+    text-align: left;
+    background: none;
+    border: 0;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: var(--text-sub);
+    cursor: pointer;
+}
+
+.theme-menu button:hover,
+.theme-menu button.selected {
+    color: var(--text);
+}
+
+.theme-menu button.selected {
+    font-weight: 600;
+}
+
 /* 삭제 확인 팝업(sweetalert2) */
 .swal2-icon {
     display: none !important;
