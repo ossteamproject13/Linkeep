@@ -3,20 +3,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
+import { applyTheme } from "@/utils/common"
 
 const THEME_OPTIONS = [
     { value: 'auto', label: 'Auto (system default)' },
     { value: 'default', label: 'Default (light mode)' },
     { value: 'dark', label: 'Dark' },
 ]
-
-// 테마 값에 맞게 html에 dark 클래스를 붙이거나 뗌. 어두운 화면이면 true를 돌려줌
-function applyTheme(theme) {
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-    const dark = theme === 'dark' || (theme === 'auto' && systemDark)
-    document.documentElement.classList.toggle('dark', dark)
-    return dark
-}
 
 export function AppHeader() {
     const { user, logout } = useAuth()
