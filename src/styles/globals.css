@@ -1,3 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap');
+
+/* 색 변수: 밝은 모드 */
+:root {
+    --bg: #ffffff;          /* 페이지·카드 배경 */
+    --text: #1b1b1f;        /* 기본 글자 */
+    --text-sub: #5c5c66;    /* 도메인, 보조 버튼 같은 연한 글자 */
+    --border: #e4e4e0;      /* 카드·패널 테두리 */
+    --input-border: #d6d6d0;/* 입력창 테두리 */
+    --button-bg: #1b1b1f;   /* 저장 버튼 배경 */
+    --button-text: #ffffff; /* 저장 버튼 글자 */
+    --accent: #b4470f;      /* 공공 정보 패널 위쪽 선 */
+}
+
+/* 색 변수: 다크 모드 */
+html.dark {
+    --bg: #121212;
+    --text: #ece8df;
+    --text-sub: #a8a397;
+    --border: #333333;
+    --input-border: #4a4a4a;
+    --button-bg: #ece8df;
+    --button-text: #121212;
+    --accent: #e0703a;
+}
+
+/* 기본 스타일 */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans KR', sans-serif;
+}
+
+a {
+    color: var(--text);
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+/* 삭제 확인 팝업(sweetalert2) */
 .swal2-icon {
     display: none !important;
 }
