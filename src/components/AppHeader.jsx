@@ -65,7 +65,7 @@ export function AppHeader() {
             <div className="header-inner">
                 <div className="header-left">
                     <Link href="/" className="header-logo">
-                        <Image src="icon.svg" alt="" width={22} height={22} />
+                        <Image src="/linkeep-icon.png" alt="" width={22} height={22} />
                         <span>{publicRuntimeConfig.app_name}</span>
                     </Link>
 

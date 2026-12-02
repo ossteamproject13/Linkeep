@@ -133,7 +133,7 @@ export default function Home() {
 
     saveTextAsFile(
       JSON.stringify(links),
-      'linksnatch-bookmarks-' + Math.floor(Date.now() / 1000) + '.json'
+      'linkeep-bookmarks-' + Math.floor(Date.now() / 1000) + '.json'
     )
   }
 

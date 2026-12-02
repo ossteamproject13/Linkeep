@@ -77,6 +77,11 @@ input {
     text-decoration: none;
 }
 
+/* 다크 모드에서는 검정 로고를 밝게 뒤집음 */
+html.dark .header-logo img {
+    filter: invert(1);
+}
+
 .header-menu {
     display: flex;
     align-items: center;
@@ -213,6 +218,135 @@ input {
 
 .add-tools button:hover {
     color: var(--text);
+}
+
+/* 북마크 목록 */
+.bookmarks {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 32px 48px;
+}
+
+.bookmarks-title {
+    margin: 0 0 12px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 16px;
+}
+
+.tags button {
+    background: none;
+    border: 0;
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--text-sub);
+    cursor: pointer;
+}
+
+.tags button:hover,
+.tags button.selected {
+    color: var(--text);
+}
+
+.tags button.selected {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+/* 카드 */
+.card {
+    border: 1px solid var(--border);
+    padding: 20px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.card-domain {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-sub);
+}
+
+.card-domain img {
+    width: 16px;
+    height: 16px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-decoration: none;
+}
+
+.card-title:hover {
+    text-decoration: underline;
+}
+
+/* 요약: 줄바꿈 유지, 세 줄까지만 보여 줌 */
+.card-summary {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-sub);
+    white-space: pre-line;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.card-bottom {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.card-actions {
+    display: flex;
+    gap: 14px;
+}
+
+.card-actions button {
+    background: none;
+    border: 0;
+    padding: 6px 0;
+    color: var(--text-sub);
+    cursor: pointer;
+}
+
+.card-actions button:hover {
+    color: var(--text);
+}
+
+/* 북마크가 없을 때 */
+.placeholder {
+    text-align: center;
+    padding: 120px 32px;
+    color: var(--text-sub);
+}
+
+.placeholder a {
+    font-weight: 600;
 }
 
 /* 삭제 확인 팝업(sweetalert2) */
