@@ -152,6 +152,69 @@ input {
     font-weight: 600;
 }
 
+/* 링크 입력창, 저장, 내보내기/가져오기 */
+.add {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 32px 0;
+}
+
+.add-row {
+    display: flex;
+    gap: 8px;
+}
+
+.add-input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 16px;
+    font-size: 15px;
+    background: var(--bg);
+    border: 1px solid var(--input-border);
+    outline: none;
+}
+
+.add-input:focus,
+.add-input.valid {
+    border-color: var(--text);
+}
+
+.add-save {
+    height: 48px;
+    padding: 0 24px;
+    border: 0;
+    background: var(--button-bg);
+    color: var(--button-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-save:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.add-tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.add-tools button {
+    background: none;
+    border: 0;
+    padding: 6px 0;
+    color: var(--text-sub);
+    cursor: pointer;
+}
+
+.add-tools button:hover {
+    color: var(--text);
+}
+
 /* 삭제 확인 팝업(sweetalert2) */
 .swal2-icon {
     display: none !important;
