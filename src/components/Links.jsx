@@ -1,5 +1,7 @@
 import { LinkContainer } from '@/components/LinkContainer'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
+import { useState } from 'react'
+import { TAGS } from '@/data/tags'
 
 export function Links({
     links,
@@ -9,24 +11,26 @@ export function Links({
 }) {
     const [parent, enableAnimations] = useAutoAnimate()
 
-    // 저장된 링크들에 있는 태그만 중복 없이 모음 (필터 동작은 아직 없음)
-    const tags = [...new Set(links.map(link => link.tag).filter(Boolean))]
+    // 선택한 태그 (null이면 전체)
+    const [selectedTag, setSelectedTag] = useState(null)
+
+    const shownLinks = selectedTag
+        ? links.filter(link => link.tag === selectedTag)
+        : links
 
     return (
         <section className="bookmarks">
             <h1 className="bookmarks-title">내 북마크</h1>
 
-            {tags.length > 0 && (
-                <div className="tags">
-                    <button type="button" className="selected">전체</button>
-                    {tags.map(tag => (
-                        <button type="button" key={tag}>{tag}</button>
-                    ))}
-                </div>
-            )}
+            <div className="tags">
+                <button type="button" className={selectedTag === null ? 'selected' : ''} onClick={() => setSelectedTag(null)}>전체</button>
+                {TAGS.map(tag => (
+                    <button type="button" key={tag} className={selectedTag === tag ? 'selected' : ''} onClick={() => setSelectedTag(tag)}>{tag}</button>
+                ))}
+            </div>
 
             <div className="cards" ref={parent}>
-                {links.slice(0).reverse().map((link, index) => (
+                {shownLinks.slice(0).reverse().map((link, index) => (
                     <LinkContainer key={link.id} link={link} deleteLink={deleteLink} updateLink={updateLink} isSaving={isSaving} />
                 ))}
             </div>
