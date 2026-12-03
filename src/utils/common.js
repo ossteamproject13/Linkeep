@@ -1,6 +1,14 @@
 import { toast } from 'react-hot-toast'
 import { CODE_KEY, isUsableAccessCode, clearAuthSession } from '@/utils/authSession'
 
+// 테마 값(auto/default/dark)에 맞게 html에 dark 클래스를 붙이거나 뗌. 어두운 화면이면 true를 돌려줌
+export function applyTheme(theme) {
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    const dark = theme === 'dark' || (theme === 'auto' && systemDark)
+    document.documentElement.classList.toggle('dark', dark)
+    return dark
+}
+
 export function extractDomainName(url = '') {
     if (!url) return;
 
