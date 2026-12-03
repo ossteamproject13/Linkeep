@@ -163,7 +163,9 @@ export default function Home() {
         if (!Array.isArray(importedLinks) || importedLinks.some(link =>
           !link || typeof link.id !== 'string' ||
           typeof link.url !== 'string' || !isValidHttpUrl(link.url) ||
-          (link.title != null && typeof link.title !== 'string')
+          (link.title != null && typeof link.title !== 'string') ||
+          (link.summary != null && typeof link.summary !== 'string') ||
+          (link.tag != null && typeof link.tag !== 'string')
         )) {
           throw new Error('Invalid bookmarks')
         }

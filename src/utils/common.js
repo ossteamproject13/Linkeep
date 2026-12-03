@@ -31,7 +31,9 @@ export function readStoredLinks() {
 
         return links.filter(link =>
             link && typeof link.id === 'string' && typeof link.url === 'string' &&
-            (link.title == null || typeof link.title === 'string')
+            (link.title == null || typeof link.title === 'string') &&
+            (link.summary == null || typeof link.summary === 'string') &&
+            (link.tag == null || typeof link.tag === 'string')
         )
     } catch (error) {
         return []
@@ -54,6 +56,11 @@ export const fetchUrlMetadata = async (url) => {
         if (!response.ok) throw new Error('Metadata request failed')
 
         data = await response.json()
+
+        // 제목은 받았지만 AI 요약이 실패한 경우
+        if (typeof data?.summary !== 'string') {
+            toast.error('요약을 만들지 못했습니다. 제목만 저장합니다.')
+        }
     } catch (error) {
         if (error.message === 'Unauthorized') {
             toast.error('접근 코드가 올바르지 않습니다.')
@@ -69,6 +76,9 @@ export const fetchUrlMetadata = async (url) => {
         id: Math.random().toString(36).slice(2, 10),
         title: typeof data?.title === 'string' && data.title.trim() ? data.title : href,
         url: href,
+        // AI 요약과 태그 (AI가 실패하면 저장하지 않음)
+        summary: typeof data?.summary === 'string' ? data.summary : undefined,
+        tag: typeof data?.tag === 'string' ? data.tag : undefined,
         timestamp: Math.floor(Date.now() / 1000),
     }
 
