@@ -459,9 +459,19 @@ html.dark .login-logo img {
 
 .swal2-popup {
     border-radius: 0 !important;
+    background: var(--bg) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    width: 360px !important;
 }
 
 .swal2-confirm,
 .swal2-cancel {
     border-radius: 0 !important;
+}
+
+/* 취소 버튼: 저장 버튼과 같은 흑백 */
+.swal2-cancel {
+    background: var(--button-bg) !important;
+    color: var(--button-text) !important;
 }
