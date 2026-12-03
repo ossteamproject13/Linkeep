@@ -1,4 +1,5 @@
 import { toast } from 'react-hot-toast'
+import { CODE_KEY, isUsableAccessCode, clearAuthSession } from '@/utils/authSession'
 
 export function extractDomainName(url = '') {
     if (!url) return;
@@ -40,51 +41,96 @@ export function readStoredLinks() {
     }
 }
 
-export const fetchUrlMetadata = async (url) => {
+export const fetchUrlMetadata = async (url, linkId = null) => {
     const href = url.href ?? String(url)
+    const isUpdating = linkId !== null
+    const code = sessionStorage.getItem(CODE_KEY)
+
+    if (!isUsableAccessCode(code)) {
+        clearAuthSession()
+        toast.error('로그인이 만료되었습니다. 다시 로그인해 주세요.')
+        return null
+    }
+
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 10000)
     let data
 
     try {
         // 로그인할 때 받은 접근 코드를 함께 보낸다
-        const code = sessionStorage.getItem('linkeepAccessCode') ?? ''
-        const params = new URLSearchParams({ url: href, code })
-        const response = await fetch('/api/analyze?' + params, { signal: controller.signal })
+        const params = new URLSearchParams({ url: href })
+        const response = await fetch('/api/analyze?' + params, {
+            signal: controller.signal,
+            headers: { Authorization: `Bearer ${code}` },
+        })
 
         if (response.status === 401) throw new Error('Unauthorized')
         if (!response.ok) throw new Error('Metadata request failed')
 
         data = await response.json()
 
+        if (typeof data?.title !== 'string' || !data.title.trim()) {
+            throw new Error('Invalid metadata response')
+        }
+
         // 제목은 받았지만 AI 요약이 실패한 경우
         if (typeof data?.summary !== 'string') {
-            toast.error('요약을 만들지 못했습니다. 제목만 저장합니다.')
+            toast.error(isUpdating
+                ? '요약을 만들지 못했습니다. 제목과 주소만 업데이트합니다.'
+                : '요약을 만들지 못했습니다. 제목만 저장합니다.')
         }
     } catch (error) {
+        data = undefined
         if (error.message === 'Unauthorized') {
-            toast.error('접근 코드가 올바르지 않습니다.')
+            clearAuthSession()
+            toast.error('로그인이 만료되었습니다. 다시 로그인해 주세요.')
+            return null
+        } else if (isUpdating) {
+            toast.error('업데이트 정보를 불러오지 못했습니다. 기존 북마크를 유지합니다.')
         } else {
             toast.error('Could not load the title. Saving the URL instead.')
         }
+
+        if (isUpdating) return null
     } finally {
         clearTimeout(timeout)
     }
 
     const linksArray = readStoredLinks()
     const linkMetaData = {
-        id: Math.random().toString(36).slice(2, 10),
         title: typeof data?.title === 'string' && data.title.trim() ? data.title : href,
         url: href,
         // AI 요약과 태그 (AI가 실패하면 저장하지 않음)
         summary: typeof data?.summary === 'string' ? data.summary : undefined,
         tag: typeof data?.tag === 'string' ? data.tag : undefined,
-        timestamp: Math.floor(Date.now() / 1000),
+    }
+
+    if (isUpdating) {
+        const index = linksArray.findIndex(link => link.id === linkId)
+
+        if (index === -1) {
+            toast.error('업데이트할 북마크가 더 이상 존재하지 않습니다.')
+            return null
+        }
+
+        if (linksArray.some(link => link.id !== linkId && link.url === href)) {
+            toast.error('이미 저장된 주소입니다. 다른 URL을 입력해 주세요.')
+            return null
+        }
+
+        // 같은 카드의 ID와 저장 순서는 유지하고 새로 조회한 정보만 교체한다.
+        linksArray[index] = { ...linksArray[index], ...linkMetaData }
+        localStorage.setItem('links', JSON.stringify(linksArray))
+        return linksArray
     }
 
     // The request can finish after another save or import added this URL.
     if (!linksArray.some(link => link.url === href)) {
-        linksArray.push(linkMetaData)
+        linksArray.push({
+            id: Math.random().toString(36).slice(2, 10),
+            ...linkMetaData,
+            timestamp: Math.floor(Date.now() / 1000),
+        })
         localStorage.setItem('links', JSON.stringify(linksArray))
     }
 

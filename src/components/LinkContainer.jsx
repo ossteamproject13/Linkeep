@@ -2,7 +2,9 @@ import { extractDomainName, copyLink } from '@/utils/common'
 
 export function LinkContainer({
     link,
-    deleteLink
+    deleteLink,
+    updateLink,
+    isSaving
 }) {
     const domain = extractDomainName(link.url ?? '')
 
@@ -28,7 +30,8 @@ export function LinkContainer({
                 <span>{link.tag && '#' + link.tag}</span>
                 <div className="card-actions">
                     <button type="button" onClick={() => copyLink(link.url)}>복사</button>
-                    <button type="button" onClick={() => deleteLink(link.id)}>삭제</button>
+                    <button type="button" onClick={() => updateLink(link)} disabled={isSaving}>업데이트</button>
+                    <button type="button" onClick={() => deleteLink(link.id)} disabled={isSaving}>삭제</button>
                 </div>
             </div>
         </article>
