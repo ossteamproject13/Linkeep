@@ -96,7 +96,7 @@ export const fetchUrlMetadata = async (url, linkId = null) => {
         } else if (isUpdating) {
             toast.error('업데이트 정보를 불러오지 못했습니다. 기존 북마크를 유지합니다.')
         } else {
-            toast.error('Could not load the title. Saving the URL instead.')
+            toast.error('제목을 불러오지 못했습니다. URL을 대신 저장합니다.')
         }
 
         if (isUpdating) return null
@@ -147,7 +147,7 @@ export const fetchUrlMetadata = async (url, linkId = null) => {
 
 export function copyLink(url) {
     navigator.clipboard.writeText(url)
-    toast.success('Link copied to clipboard!')
+    toast.success('링크가 복사되었습니다.')
 }
 
 export function formatUrl(string) {

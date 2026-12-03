@@ -83,12 +83,12 @@ export default function Home() {
     const formattedUrl = formatUrl(url);
 
     if (!isValidHttpUrl(formattedUrl)) {
-      toast.error('Please enter a valid URL');
+      toast.error('올바른 URL을 입력해 주세요.');
       return
     }
 
     if (checkLinkExists(formattedUrl, editingLinkId)) {
-      toast.error('Bam! You already have this link saved');
+      toast.error('이런! 이미 저장된 링크입니다.');
       return
     }
 
@@ -99,7 +99,7 @@ export default function Home() {
     } catch (error) {
       toast.error(editingLinkId !== null
         ? '북마크를 업데이트하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'
-        : 'Could not save the link. Check your browser storage.')
+        : '링크를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.')
     } finally {
       setShowSpinner(false)
       textInput.current?.focus()
@@ -110,7 +110,7 @@ export default function Home() {
     if (!Array.isArray(links))
       return
     
-    toast.success(isUpdating ? '북마크가 업데이트되었습니다.' : 'Link saved!')
+    toast.success(isUpdating ? '북마크가 업데이트되었습니다.' : '북마크가 저장되었습니다.')
     setLinks(links)
     setUrl('')
     setEditingLinkId(null)
@@ -118,12 +118,12 @@ export default function Home() {
 
   function deleteLink(id) {
     Dialog.fire({
-      text: 'Are you sure you want to delete this link?',
+      text: '북마크를 삭제하시겠습니까?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#d33',
-			cancelButtonColor: '#8e77e5',
-      confirmButtonText: 'Yes, delete it!',
+      confirmButtonText: '삭제',
+      cancelButtonText: '취소',
       showClass: {
         backdrop: 'swal2-noanimation', // disable backdrop animation
         popup: '',                     // disable popup animation
@@ -139,7 +139,7 @@ export default function Home() {
         localStorage.setItem('links', JSON.stringify(filteredLinks))
         setLinks(filteredLinks)
         if (editingLinkId === id) cancelUpdate()
-        toast.success('Link deleted!')
+        toast.success('북마크가 삭제되었습니다.')
       }
     })
   }
@@ -152,7 +152,7 @@ export default function Home() {
     const links = readStoredLinks()
 
     if (links.length === 0) {
-      toast.error('No bookmarks to be exported!')
+      toast.error('내보낼 북마크가 없습니다!')
       return
     }
 
@@ -174,7 +174,7 @@ export default function Home() {
     }
 
     if (fileObj.type !== 'application/json' && !fileObj.name.toLowerCase().endsWith('.json')) {
-      toast.error('Not a valid file.')
+      toast.error('올바른 파일이 아닙니다.')
       event.target.value = null
       return
     }
@@ -195,20 +195,20 @@ export default function Home() {
           throw new Error('Invalid bookmarks')
         }
       } catch (error) {
-        toast.error('Not a valid bookmarks file.')
+        toast.error('올바른 북마크 파일이 아닙니다.')
         return
       }
 
       const existingLinks = readStoredLinks()
       if (existingLinks.length > 0) {
         Dialog.fire({
-          text: 'Do you want to merge the imported links with your existing links?',
+          text: '가져온 북마크를 기존 북마크와 합치시겠습니까?',
           icon: 'warning',
           showCancelButton: true,
           confirmButtonColor: '#d33',
           cancelButtonColor: '#8e77e5',
-          confirmButtonText: 'Yes, merge it!',
-          cancelButtonText: 'No',
+          confirmButtonText: '합치기',
+          cancelButtonText: '취소',
           showClass: {
             backdrop: 'swal2-noanimation', // disable backdrop animation
             popup: '',                     // disable popup animation
@@ -237,17 +237,17 @@ export default function Home() {
           localStorage.setItem('links', JSON.stringify(importedLinks))
           setLinks(importedLinks)
           cancelUpdate()
-          toast.success('Bookmarks imported!')
+          toast.success('북마크를 가져왔습니다.')
         })
       } else {
         localStorage.setItem('links', JSON.stringify(importedLinks))
         setLinks(importedLinks)
         cancelUpdate()
-        toast.success('Bookmarks imported!')
+        toast.success('북마크를 가져왔습니다.')
       }
     };
 
-    fileReader.onerror = () => toast.error('Could not read the bookmarks file.')
+    fileReader.onerror = () => toast.error('파일을 읽지 못했습니다.')
     fileReader.readAsText(fileObj)
     event.target.value = null;
   }
@@ -261,6 +261,7 @@ export default function Home() {
       <Toaster
         position="top-center"
         reverseOrder={false}
+        toastOptions={{ style: { borderRadius: 0 } }}
       />
 
       <AppHeader />
