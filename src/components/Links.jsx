@@ -3,7 +3,9 @@ import { useAutoAnimate } from '@formkit/auto-animate/react'
 
 export function Links({
     links,
-    deleteLink
+    deleteLink,
+    updateLink,
+    isSaving
 }) {
     const [parent, enableAnimations] = useAutoAnimate()
 
@@ -25,7 +27,7 @@ export function Links({
 
             <div className="cards" ref={parent}>
                 {links.slice(0).reverse().map((link, index) => (
-                    <LinkContainer key={link.id} link={link} deleteLink={deleteLink} />
+                    <LinkContainer key={link.id} link={link} deleteLink={deleteLink} updateLink={updateLink} isSaving={isSaving} />
                 ))}
             </div>
         </section>

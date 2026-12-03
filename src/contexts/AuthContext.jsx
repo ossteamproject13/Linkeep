@@ -1,25 +1,34 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { SESSION_KEY, CODE_KEY, SESSION_ENDED_EVENT, isUsableAccessCode, isValidSessionUser, clearAuthSession } from '@/utils/authSession'
 
 const AuthContext = createContext(null)
-const SESSION_KEY = 'linkeepUser'
-const CODE_KEY = 'linkeepAccessCode'
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null)
     const [isLoading, setIsLoading] = useState(true)
 
     useEffect(() => {
+        const handleSessionEnded = () => setUser(null)
+        window.addEventListener(SESSION_ENDED_EVENT, handleSessionEnded)
+
         try {
             const storedUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null')
             const storedCode = sessionStorage.getItem(CODE_KEY)
 
-            // 사용자 정보와 접근 코드가 모두 있어야 로그인 상태로 본다
-            setUser(storedUser && storedCode ? storedUser : null)
+            if (isValidSessionUser(storedUser) && isUsableAccessCode(storedCode)) {
+                setUser({ id: storedUser.id, age: storedUser.age })
+            } else {
+                clearAuthSession()
+                setUser(null)
+            }
         } catch (error) {
+            clearAuthSession()
             setUser(null)
         } finally {
             setIsLoading(false)
         }
+
+        return () => window.removeEventListener(SESSION_ENDED_EVENT, handleSessionEnded)
     }, [])
 
     // 아이디와 비밀번호는 서버(/api/login)에서 확인한다
@@ -33,20 +42,27 @@ export function AuthProvider({ children }) {
         if (!response.ok) return false
 
         const { user: loggedInUser, accessCode } = await response.json()
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(loggedInUser))
-        sessionStorage.setItem(CODE_KEY, accessCode)
-        setUser(loggedInUser)
+
+        if (!isValidSessionUser(loggedInUser) || !isUsableAccessCode(accessCode)) {
+            clearAuthSession()
+            throw new Error('로그인 응답에 유효한 접근 코드가 없습니다.')
+        }
+
+        const sessionUser = { id: loggedInUser.id, age: loggedInUser.age }
+        try {
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser))
+            sessionStorage.setItem(CODE_KEY, accessCode)
+        } catch (error) {
+            clearAuthSession()
+            throw error
+        }
+
+        setUser(sessionUser)
         return true
     }
 
     function logout() {
-        try {
-            sessionStorage.removeItem(SESSION_KEY)
-            sessionStorage.removeItem(CODE_KEY)
-        } catch (error) {
-            // Storage can be unavailable; still end the in-memory session.
-        }
-
+        clearAuthSession()
         setUser(null)
     }
 

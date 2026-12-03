@@ -17,6 +17,7 @@ export default function Home() {
   const [links, setLinks] = useState([])
   const [hasValidUrl, setHasValidUrl] = useState(false)
   const [showSpinner, setShowSpinner] = useState(false);
+  const [editingLinkId, setEditingLinkId] = useState(null)
 
   useEffect(() => {
     textInput.current.focus()
@@ -24,35 +25,55 @@ export default function Home() {
   }, [])
 
   useEffect(() => {
-    setHasValidUrl(false)
-    let formattedUrl
+    const formattedUrl = url !== '' ? formatUrl(url) : undefined
+    const validUrl = isValidHttpUrl(formattedUrl?.href)
+    const storedLinks = readStoredLinks()
 
-    if (url !== '') {
-      formattedUrl = formatUrl(url);
-    }
+    setHasValidUrl(validUrl)
 
-    if (url !== '' && !isValidHttpUrl(formattedUrl?.href)) {
+    if (editingLinkId === null && url !== '' && !validUrl) {
       const query = url.toLowerCase()
-      setLinks(readStoredLinks().filter(link => link.title?.toLowerCase().includes(query)))
+      setLinks(storedLinks.filter(link => link.title?.toLowerCase().includes(query)))
+    } else {
+      setLinks(storedLinks)
+      textInput.current?.focus()
     }
+  }, [url, editingLinkId])
 
-    if (url === '' || isValidHttpUrl(formattedUrl?.href)) {
-      setLinks(readStoredLinks())
-      textInput.current.focus()
+  useEffect(() => {
+    if (editingLinkId !== null) {
+      textInput.current?.focus()
+      textInput.current?.select()
     }
+  }, [editingLinkId])
 
-    if (isValidHttpUrl(formattedUrl?.href)) {
-      setHasValidUrl(true)
-    }
-  }, [url])
+  function updateLink(link) {
+    if (showSpinner) return
+
+    setEditingLinkId(link.id)
+    setUrl(link.url)
+    textInput.current?.focus()
+  }
+
+  function cancelUpdate() {
+    setEditingLinkId(null)
+    setUrl('')
+    textInput.current?.focus()
+  }
 
   const handleChange = (event) => {
     setUrl(event.target.value)
   };
 
   const handleKeyDown = async (event) => {
+    if (event.key === 'Escape' && editingLinkId !== null && !event.nativeEvent.isComposing && !showSpinner) {
+      cancelUpdate()
+      return
+    }
+
     if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-      saveLink()
+      event.preventDefault()
+      await saveLink()
     }
   };
 
@@ -66,30 +87,33 @@ export default function Home() {
       return
     }
 
-    if (checkLinkExists(formattedUrl)) {
+    if (checkLinkExists(formattedUrl, editingLinkId)) {
       toast.error('Bam! You already have this link saved');
       return
     }
 
     setShowSpinner(true)
     try {
-      const savedLinks = await fetchUrlMetadata(formattedUrl)
-      reloadLinks(savedLinks)
+      const savedLinks = await fetchUrlMetadata(formattedUrl, editingLinkId)
+      reloadLinks(savedLinks, editingLinkId !== null)
     } catch (error) {
-      toast.error('Could not save the link. Check your browser storage.')
+      toast.error(editingLinkId !== null
+        ? '북마크를 업데이트하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'
+        : 'Could not save the link. Check your browser storage.')
     } finally {
       setShowSpinner(false)
       textInput.current?.focus()
     }
   }
   
-  function reloadLinks(links) {
+  function reloadLinks(links, isUpdating = false) {
     if (!Array.isArray(links))
       return
     
-    toast.success('Link saved!')
+    toast.success(isUpdating ? '북마크가 업데이트되었습니다.' : 'Link saved!')
     setLinks(links)
     setUrl('')
+    setEditingLinkId(null)
   }
 
   function deleteLink(id) {
@@ -114,13 +138,14 @@ export default function Home() {
         const filteredLinks = links.filter(link => link.id !== id)
         localStorage.setItem('links', JSON.stringify(filteredLinks))
         setLinks(filteredLinks)
+        if (editingLinkId === id) cancelUpdate()
         toast.success('Link deleted!')
       }
     })
   }
 
-  function checkLinkExists(url) {
-    return readStoredLinks().some(link => link.url === (url.href ?? String(url)))
+  function checkLinkExists(url, excludedId = null) {
+    return readStoredLinks().some(link => link.id !== excludedId && link.url === (url.href ?? String(url)))
   }
 
   function exportBookmarks() {
@@ -211,11 +236,13 @@ export default function Home() {
 
           localStorage.setItem('links', JSON.stringify(importedLinks))
           setLinks(importedLinks)
+          cancelUpdate()
           toast.success('Bookmarks imported!')
         })
       } else {
         localStorage.setItem('links', JSON.stringify(importedLinks))
         setLinks(importedLinks)
+        cancelUpdate()
         toast.success('Bookmarks imported!')
       }
     };
@@ -244,8 +271,8 @@ export default function Home() {
           <input
             type="text"
             className={`add-input ${hasValidUrl ? 'valid' : ''}`}
-            placeholder="링크를 붙여넣거나 북마크를 검색하세요"
-            aria-label="링크 붙여넣기 또는 검색"
+            placeholder={editingLinkId !== null ? '새 URL을 입력하고 Enter를 눌러 업데이트하세요' : '링크를 붙여넣거나 북마크를 검색하세요'}
+            aria-label={editingLinkId !== null ? '업데이트할 URL 입력' : '링크 붙여넣기 또는 검색'}
             id="url"
             name="url"
             value={url}
@@ -255,13 +282,18 @@ export default function Home() {
             disabled={showSpinner}
           />
           <button type="button" className="add-save" onClick={() => saveLink()} disabled={showSpinner}>
-            {showSpinner ? '저장 중…' : '저장'}
+            {showSpinner
+              ? (editingLinkId !== null ? '업데이트 중…' : '저장 중…')
+              : (editingLinkId !== null ? '업데이트' : '저장')}
           </button>
         </div>
 
         <div className="add-tools">
+          {editingLinkId !== null && (
+            <button type="button" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
+          )}
           <button type="button" onClick={() => exportBookmarks()}>내보내기</button>
-          <button type="button" onClick={importBookmarks}>가져오기</button>
+          <button type="button" onClick={importBookmarks} disabled={showSpinner}>가져오기</button>
           <input
             style={{display: 'none'}}
             ref={importFile}
@@ -272,7 +304,7 @@ export default function Home() {
       </section>
 
       {links?.length > 0 && (
-        <Links links={links} deleteLink={deleteLink} />
+        <Links links={links} deleteLink={deleteLink} updateLink={updateLink} isSaving={showSpinner} />
       )}
 
       {links.length === 0 && (
