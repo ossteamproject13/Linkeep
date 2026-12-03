@@ -1,19 +1,33 @@
 import { LinkContainer } from '@/components/LinkContainer'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 
-export function Links({ 
-    links, 
-    deleteLink 
+export function Links({
+    links,
+    deleteLink
 }) {
     const [parent, enableAnimations] = useAutoAnimate()
 
+    // 저장된 링크들에 있는 태그만 중복 없이 모음 (필터 동작은 아직 없음)
+    const tags = [...new Set(links.map(link => link.tag).filter(Boolean))]
+
     return (
-        <div className="relative max-w-7xl w-full px-4 md:py-0 md:px-6 lg:px-8 xl:mx-auto mt-10 mb-10">
-            <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" ref={parent}>
+        <section className="bookmarks">
+            <h1 className="bookmarks-title">내 북마크</h1>
+
+            {tags.length > 0 && (
+                <div className="tags">
+                    <button type="button" className="selected">전체</button>
+                    {tags.map(tag => (
+                        <button type="button" key={tag}>{tag}</button>
+                    ))}
+                </div>
+            )}
+
+            <div className="cards" ref={parent}>
                 {links.slice(0).reverse().map((link, index) => (
                     <LinkContainer key={link.id} link={link} deleteLink={deleteLink} />
                 ))}
             </div>
-        </div>
+        </section>
     )
 }

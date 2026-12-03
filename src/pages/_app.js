@@ -1,15 +1,10 @@
 import '@/styles/globals.css'
-import { useEffect } from 'react'
 import { NextSeo, DefaultSeo } from 'next-seo'
 import { publicRuntimeConfig } from 'next.config'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { AuthGuard } from '@/components/AuthGuard'
 
 export default function App({ Component, pageProps }) {
-  useEffect(() => {
-    import('preline')
-  }, [])
-
   return (
     <>
       <NextSeo

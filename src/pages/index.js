@@ -133,7 +133,7 @@ export default function Home() {
 
     saveTextAsFile(
       JSON.stringify(links),
-      'linksnatch-bookmarks-' + Math.floor(Date.now() / 1000) + '.json'
+      'linkeep-bookmarks-' + Math.floor(Date.now() / 1000) + '.json'
     )
   }
 
@@ -238,12 +238,14 @@ export default function Home() {
 
       <AppHeader />
 
-      <div className="container mx-auto px-4 flex justify-center mt-10">
-        <div className="relative lg:w-1/2 w-full">
+      {/* 링크 입력창, 저장, 내보내기/가져오기 */}
+      <section className="add">
+        <div className="add-row">
           <input
             type="text"
-            className={`w-full border bg-gray-100 border-slate-300 dark:border-slate-600 outline-none focus:outline-none focus:ring lg:flex items-center text-sm sm:text-lg md:text-lg leading-6 text-slate-600 dark:text-slate-300 rounded-2xl shadow-sm py-4 px-4 pr-3 hover:ring-slate-300 dark:bg-slate-800 dark:highlight-white/5 dark:hover:bg-slate-700 ${hasValidUrl ? "focus:ring-green-300 ring-green-300" : ""}`}
-            placeholder="Paste your link here or search bookmarks..."
+            className={`add-input ${hasValidUrl ? 'valid' : ''}`}
+            placeholder="링크를 붙여넣거나 북마크를 검색하세요"
+            aria-label="링크 붙여넣기 또는 검색"
             id="url"
             name="url"
             value={url}
@@ -252,41 +254,22 @@ export default function Home() {
             onKeyDown={handleKeyDown}
             disabled={showSpinner}
           />
-
-          <div className="flex justify-center gap-5 mt-5">
-            <button type="button" onClick={() => exportBookmarks()} className="py-1 px-2 inline-flex justify-center items-center gap-1 rounded-md border border-transparent font-semibold bg-purple-500 dark:bg-purple-900 text-white hover:bg-purple-600 dark:hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all text-xs dark:focus:ring-offset-gray-800">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-4">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15m0-3l-3-3m0 0l-3 3m3-3V15" />
-              </svg>
-              Export bookmarks
-            </button>
-            <input
-              style={{display: 'none'}}
-              ref={importFile}
-              type="file"
-              onChange={handleImportFile}
-            />
-            <button type="button" onClick={importBookmarks} className="py-1 px-2 inline-flex justify-center items-center gap-1 rounded-md border border-transparent font-semibold bg-purple-500 dark:bg-purple-900 text-white hover:bg-purple-600 dark:hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all text-xs dark:focus:ring-offset-gray-800">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-4">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15M9 12l3 3m0 0l3-3m-3 3V2.25" />
-              </svg>
-              Import bookmarks
-            </button>
-          </div>
-          
-          <button type="button" className={`absolute right-3 top-4 sm:top-5 md:top-5 ${hasValidUrl && !showSpinner ? "show" : "hidden"}`} onClick={() => saveLink()}>
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-6 h-6 stroke-gray-500 hover:stroke-gray-700">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-            </svg>
+          <button type="button" className="add-save" onClick={() => saveLink()} disabled={showSpinner}>
+            {showSpinner ? '저장 중…' : '저장'}
           </button>
-
-          {showSpinner && (
-            <div className="animate-spin inline-block w-6 h-6 border-[3px] border-current border-t-transparent text-violet-400 rounded-full absolute right-3 top-4 sm:top-5 md:top-5" role="status" aria-label="loading">
-              <span className="sr-only">Loading...</span>
-            </div>
-          )}
         </div>
-      </div>
+
+        <div className="add-tools">
+          <button type="button" onClick={() => exportBookmarks()}>내보내기</button>
+          <button type="button" onClick={importBookmarks}>가져오기</button>
+          <input
+            style={{display: 'none'}}
+            ref={importFile}
+            type="file"
+            onChange={handleImportFile}
+          />
+        </div>
+      </section>
 
       {links?.length > 0 && (
         <Links links={links} deleteLink={deleteLink} />
