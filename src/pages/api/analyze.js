@@ -1,8 +1,8 @@
 import * as cheerio from "cheerio";
 import { hasValidAccessCode } from "@/utils/serverAuth";
+import { TAGS } from "@/data/tags";
 
 const MAX_CONTENT_LENGTH = 3000;
-const TAGS = ["뉴스", "개발", "디자인", "학습", "영상", "쇼핑", "생활", "기타"];
 
 // BizRouter에 본문을 보내 요약과 태그를 받는다. 실패하면 null을 돌려준다.
 async function analyzeWithAI(title, content) {

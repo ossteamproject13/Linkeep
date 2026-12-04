@@ -3,7 +3,7 @@ const nextConfig = {
   reactStrictMode: true,
   publicRuntimeConfig: {
     app_name: 'Linkeep',
-    app_short_description: 'Dead simple bookmarks',
+    app_short_description: 'AI Bookmarks',
     description: 'An effortlessly simple bookmarks app that lets you save the links on your device on the go.',
     app_url: 'https://linksnatch.pages.dev',
     app_creator: '@amit_merchant',
