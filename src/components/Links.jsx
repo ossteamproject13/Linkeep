@@ -19,17 +19,17 @@ export function Links({
         : links
 
     return (
-        <section className="bookmarks">
-            <h1 className="bookmarks-title">내 북마크</h1>
+        <section className="max-w-7xl mx-auto px-8 pt-6 pb-12">
+            <h1 className="mb-3 text-2xl font-bold">내 북마크</h1>
 
-            <div className="tags">
-                <button type="button" className={selectedTag === null ? 'selected' : ''} onClick={() => setSelectedTag(null)}>전체</button>
+            <div className="flex flex-wrap gap-[18px] mb-4">
+                <button type="button" className={`py-1.5 text-sm hover:text-ink ${selectedTag === null ? 'text-ink font-semibold underline underline-offset-[6px]' : 'text-sub'}`} onClick={() => setSelectedTag(null)}>전체</button>
                 {TAGS.map(tag => (
-                    <button type="button" key={tag} className={selectedTag === tag ? 'selected' : ''} onClick={() => setSelectedTag(tag)}>{tag}</button>
+                    <button type="button" key={tag} className={`py-1.5 text-sm hover:text-ink ${selectedTag === tag ? 'text-ink font-semibold underline underline-offset-[6px]' : 'text-sub'}`} onClick={() => setSelectedTag(tag)}>{tag}</button>
                 ))}
             </div>
 
-            <div className="cards" ref={parent}>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4" ref={parent}>
                 {shownLinks.slice(0).reverse().map((link, index) => (
                     <LinkContainer key={link.id} link={link} deleteLink={deleteLink} updateLink={updateLink} isSaving={isSaving} />
                 ))}

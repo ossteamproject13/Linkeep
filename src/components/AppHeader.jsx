@@ -54,16 +54,16 @@ export function AppHeader() {
     }
 
     return (
-        <header className="header">
-            <div className="header-inner">
-                <div className="header-left">
-                    <Link href="/" className="header-logo">
-                        <Image src="/linkeep-icon.png" alt="" width={22} height={22} />
+        <header className="border-b border-line">
+            <div className="max-w-7xl mx-auto px-8 py-4 flex items-center justify-between flex-wrap gap-4">
+                <div className="flex items-center gap-5">
+                    <Link href="/" className="flex items-center gap-2 text-[22px] font-bold">
+                        <Image src="/linkeep-icon.png" alt="" width={22} height={22} className="dark:invert" />
                         <span>{publicRuntimeConfig.app_name}</span>
                     </Link>
 
-                    <div className="theme" ref={menuRef}>
-                        <button type="button" className="theme-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="테마 선택">
+                    <div className="relative" ref={menuRef}>
+                        <button type="button" className="flex items-center p-2 text-sub hover:text-ink" onClick={() => setMenuOpen(!menuOpen)} aria-label="테마 선택">
                             {isDark ? (
                                 <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
                                     <path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z" />
@@ -76,12 +76,12 @@ export function AppHeader() {
                         </button>
 
                         {menuOpen && (
-                            <div className="theme-menu">
+                            <div className="absolute top-full left-0 z-10 mt-2 p-1.5 min-w-[200px] bg-page border border-line flex flex-col">
                                 {THEME_OPTIONS.map(option => (
                                     <button
                                         key={option.value}
                                         type="button"
-                                        className={option.value === theme ? 'selected' : ''}
+                                        className={`text-left px-3 py-2 text-sm hover:text-ink ${option.value === theme ? 'text-ink font-semibold' : 'text-sub'}`}
                                         onClick={() => chooseTheme(option.value)}
                                     >
                                         {option.label}
@@ -92,12 +92,12 @@ export function AppHeader() {
                     </div>
                 </div>
 
-                <nav className="header-menu">
-                    <Link href="/about">About</Link>
+                <nav className="flex items-center gap-5 text-sm text-sub">
+                    <Link href="/about" className="py-2 hover:text-ink">About</Link>
                     {user && (
                         <>
                             <span>{user.id} 님</span>
-                            <button type="button" onClick={logout}>로그아웃</button>
+                            <button type="button" className="py-2 hover:text-ink" onClick={logout}>로그아웃</button>
                         </>
                     )}
                 </nav>

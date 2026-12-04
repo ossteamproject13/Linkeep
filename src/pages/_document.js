@@ -7,7 +7,7 @@ export default function Document() {
         {/* 탭 아이콘 */}
         <link rel="icon" href="/linkeep-icon.png" />
       </Head>
-      <body>
+      <body className="bg-page text-ink font-sans">
         <Main />
         <NextScript />
       </body>

@@ -267,11 +267,11 @@ export default function Home() {
       <AppHeader />
 
       {/* 링크 입력창, 저장, 내보내기/가져오기 */}
-      <section className="add">
-        <div className="add-row">
+      <section className="max-w-7xl mx-auto px-8 pt-8">
+        <div className="flex gap-2">
           <input
             type="text"
-            className={`add-input ${hasValidUrl ? 'valid' : ''}`}
+            className={`flex-1 min-w-0 h-12 px-4 text-[15px] bg-page border outline-none focus:border-ink ${hasValidUrl ? 'border-ink' : 'border-field'}`}
             placeholder={editingLinkId !== null ? '새 URL을 입력하고 Enter를 눌러 업데이트하세요' : '링크를 붙여넣거나 북마크를 검색하세요'}
             aria-label={editingLinkId !== null ? '업데이트할 URL 입력' : '링크 붙여넣기 또는 검색'}
             id="url"
@@ -282,19 +282,19 @@ export default function Home() {
             onKeyDown={handleKeyDown}
             disabled={showSpinner}
           />
-          <button type="button" className="add-save" onClick={() => saveLink()} disabled={showSpinner}>
+          <button type="button" className="h-12 px-6 bg-btn text-btn-text font-semibold disabled:opacity-60" onClick={() => saveLink()} disabled={showSpinner}>
             {showSpinner
               ? (editingLinkId !== null ? '업데이트 중…' : '저장 중…')
               : (editingLinkId !== null ? '업데이트' : '저장')}
           </button>
         </div>
 
-        <div className="add-tools">
+        <div className="flex justify-end gap-4 mt-1.5 text-[13px]">
           {editingLinkId !== null && (
-            <button type="button" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
+            <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
           )}
-          <button type="button" onClick={() => exportBookmarks()}>내보내기</button>
-          <button type="button" onClick={importBookmarks} disabled={showSpinner}>가져오기</button>
+          <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={() => exportBookmarks()}>내보내기</button>
+          <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={importBookmarks} disabled={showSpinner}>가져오기</button>
           <input
             style={{display: 'none'}}
             ref={importFile}
