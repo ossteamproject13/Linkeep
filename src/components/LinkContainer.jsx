@@ -9,29 +9,29 @@ export function LinkContainer({
     const domain = extractDomainName(link.url ?? '')
 
     return (
-        <article className="card">
-            <div className="card-domain">
-                <img src={'https://' + domain + '/favicon.ico'} alt="" onError={(e) => e.target.style.display = 'none'} />
+        <article className="border border-line p-5 min-h-[220px] flex flex-col gap-2.5">
+            <div className="flex items-center gap-1.5 text-[13px] text-sub">
+                <img src={'https://' + domain + '/favicon.ico'} alt="" className="w-4 h-4" onError={(e) => e.target.style.display = 'none'} />
                 <span>{domain}</span>
             </div>
 
-            <a href={link.url} target="_blank" rel="noopener noreferrer" className="card-title">
+            <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-base font-semibold leading-[1.45] hover:underline">
                 {link.title ?? domain}
             </a>
 
             {/* AI 요약 */}
             {link.summary ? (
-                <p className="card-summary">{link.summary}</p>
+                <p className="text-sm leading-[1.6] text-sub whitespace-pre-line line-clamp-3">{link.summary}</p>
             ) : (
-                <p className="card-summary">요약 없음</p>
+                <p className="text-sm leading-[1.6] text-sub whitespace-pre-line line-clamp-3">요약 없음</p>
             )}
 
-            <div className="card-bottom">
+            <div className="mt-auto flex items-center justify-between text-[13px]">
                 <span>{link.tag && '#' + link.tag}</span>
-                <div className="card-actions">
-                    <button type="button" onClick={() => copyLink(link.url)}>복사</button>
-                    <button type="button" onClick={() => updateLink(link)} disabled={isSaving}>업데이트</button>
-                    <button type="button" onClick={() => deleteLink(link.id)} disabled={isSaving}>삭제</button>
+                <div className="flex gap-3.5">
+                    <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={() => copyLink(link.url)}>복사</button>
+                    <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={() => updateLink(link)} disabled={isSaving}>업데이트</button>
+                    <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={() => deleteLink(link.id)} disabled={isSaving}>삭제</button>
                 </div>
             </div>
         </article>
