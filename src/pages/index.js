@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { AppHeader } from '@/components/AppHeader'
 import { Links } from '@/components/Links'
-import { Placeholder } from '@/components/Placeholder'
 import { isValidHttpUrl, fetchUrlMetadata, formatUrl, saveTextAsFile, readStoredLinks } from '@/utils/common'
 import { toast, Toaster } from 'react-hot-toast'
 import { NextSeo } from 'next-seo'
@@ -304,13 +303,8 @@ export default function Home() {
         </div>
       </section>
 
-      {links?.length > 0 && (
-        <Links links={links} deleteLink={deleteLink} updateLink={updateLink} isSaving={showSpinner} />
-      )}
-
-      {links.length === 0 && (
-        <Placeholder />
-      )}
+      <Links links={links} deleteLink={deleteLink} updateLink={updateLink} isSaving={showSpinner}
+        isSearching={editingLinkId === null && url !== '' && !hasValidUrl} />
     </>
   )
 }
