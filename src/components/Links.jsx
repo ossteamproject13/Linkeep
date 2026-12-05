@@ -1,4 +1,7 @@
 import { LinkContainer } from '@/components/LinkContainer'
+import { Placeholder } from '@/components/Placeholder'
+import { PublicInfoCard } from '@/components/PublicInfoCard'
+import { useAuth } from '@/contexts/AuthContext'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useState } from 'react'
 import { TAGS } from '@/data/tags'
@@ -7,9 +10,11 @@ export function Links({
     links,
     deleteLink,
     updateLink,
-    isSaving
+    isSaving,
+    isSearching
 }) {
-    const [parent, enableAnimations] = useAutoAnimate()
+    const [parent] = useAutoAnimate()
+    const { user } = useAuth()
 
     // 선택한 태그 (null이면 전체)
     const [selectedTag, setSelectedTag] = useState(null)
@@ -17,6 +22,16 @@ export function Links({
     const shownLinks = selectedTag
         ? links.filter(link => link.tag === selectedTag)
         : links
+
+    const cards = shownLinks.slice().reverse().map(link => (
+        <LinkContainer key={`bookmark:${link.id}`} link={link} deleteLink={deleteLink} updateLink={updateLink} isSaving={isSaving} />
+    ))
+    if (!cards.length) {
+        cards.push(<Placeholder key="empty" filtered={isSearching || Boolean(selectedTag)} />)
+    }
+    if (user) {
+        cards.splice(1, 0, <PublicInfoCard key={`public-info:${user.age}`} age={user.age} />)
+    }
 
     return (
         <section className="max-w-7xl mx-auto px-8 pt-6 pb-12">
@@ -30,9 +45,7 @@ export function Links({
             </div>
 
             <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4" ref={parent}>
-                {shownLinks.slice(0).reverse().map((link, index) => (
-                    <LinkContainer key={link.id} link={link} deleteLink={deleteLink} updateLink={updateLink} isSaving={isSaving} />
-                ))}
+                {cards}
             </div>
         </section>
     )
