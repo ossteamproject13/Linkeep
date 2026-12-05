@@ -49,6 +49,17 @@ export function readStoredLinks() {
     }
 }
 
+export function addBookmark(metadata, links = readStoredLinks()) {
+    if (links.some(link => link.url === metadata.url)) return links
+    const updated = [...links, {
+        id: Math.random().toString(36).slice(2, 10),
+        ...metadata,
+        timestamp: Math.floor(Date.now() / 1000),
+    }]
+    localStorage.setItem('links', JSON.stringify(updated))
+    return updated
+}
+
 export const fetchUrlMetadata = async (url, linkId = null) => {
     const href = url.href ?? String(url)
     const isUpdating = linkId !== null
@@ -132,17 +143,7 @@ export const fetchUrlMetadata = async (url, linkId = null) => {
         return linksArray
     }
 
-    // The request can finish after another save or import added this URL.
-    if (!linksArray.some(link => link.url === href)) {
-        linksArray.push({
-            id: Math.random().toString(36).slice(2, 10),
-            ...linkMetaData,
-            timestamp: Math.floor(Date.now() / 1000),
-        })
-        localStorage.setItem('links', JSON.stringify(linksArray))
-    }
-
-    return linksArray
+    return addBookmark(linkMetaData, linksArray)
 };
 
 export function copyLink(url) {

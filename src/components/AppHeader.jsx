@@ -11,7 +11,7 @@ const THEME_OPTIONS = [
     { value: 'dark', label: 'Dark' },
 ]
 
-export function AppHeader() {
+export function AppHeader({ children }) {
     const { user, logout } = useAuth()
     const [theme, setTheme] = useState('default')
     const [isDark, setIsDark] = useState(false)
@@ -55,7 +55,7 @@ export function AppHeader() {
 
     return (
         <header className="border-b border-line">
-            <div className="max-w-7xl mx-auto px-8 py-4 flex items-center justify-between flex-wrap gap-4">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-5">
                     <Link href="/" className="flex items-center gap-2 text-[22px] font-bold">
                         <Image src="/linkeep-icon.png" alt="" width={22} height={22} className="dark:invert" />
@@ -92,7 +92,8 @@ export function AppHeader() {
                     </div>
                 </div>
 
-                <nav className="flex items-center gap-5 text-sm text-sub">
+                {children && <div className="order-3 w-full md:order-none md:flex-1 md:min-w-0">{children}</div>}
+                <nav className="flex items-center gap-4 text-sm text-sub">
                     <Link href="/about" className="py-2 hover:text-ink">About</Link>
                     {user && (
                         <>

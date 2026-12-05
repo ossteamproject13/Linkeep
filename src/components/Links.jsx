@@ -1,6 +1,6 @@
 import { LinkContainer } from '@/components/LinkContainer'
 import { Placeholder } from '@/components/Placeholder'
-import { PublicInfoCard } from '@/components/PublicInfoCard'
+import { PolicyPanel } from '@/components/PolicyPanel'
 import { useAuth } from '@/contexts/AuthContext'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useState } from 'react'
@@ -11,7 +11,8 @@ export function Links({
     deleteLink,
     updateLink,
     isSaving,
-    isSearching
+    search = '',
+    savePolicy
 }) {
     const [parent] = useAutoAnimate()
     const { user } = useAuth()
@@ -19,22 +20,20 @@ export function Links({
     // 선택한 태그 (null이면 전체)
     const [selectedTag, setSelectedTag] = useState(null)
 
-    const shownLinks = selectedTag
-        ? links.filter(link => link.tag === selectedTag)
-        : links
+    const query = search.toLowerCase()
+    const shownLinks = links.filter(link =>
+        (!selectedTag || link.tag === selectedTag) && (!query || link.title?.toLowerCase().includes(query))
+    )
 
     const cards = shownLinks.slice().reverse().map(link => (
         <LinkContainer key={`bookmark:${link.id}`} link={link} deleteLink={deleteLink} updateLink={updateLink} isSaving={isSaving} />
     ))
     if (!cards.length) {
-        cards.push(<Placeholder key="empty" filtered={isSearching || Boolean(selectedTag)} />)
-    }
-    if (user) {
-        cards.splice(1, 0, <PublicInfoCard key={`public-info:${user.age}`} age={user.age} />)
+        cards.push(<div key="empty" className="col-span-full"><Placeholder filtered={Boolean(search || selectedTag)} /></div>)
     }
 
     return (
-        <section className="max-w-7xl mx-auto px-8 pt-6 pb-12">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-5 pb-12">
             <h1 className="mb-3 text-2xl font-bold">내 북마크</h1>
 
             <div className="flex flex-wrap gap-[18px] mb-4">
@@ -44,8 +43,11 @@ export function Links({
                 ))}
             </div>
 
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4" ref={parent}>
-                {cards}
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,28%)] xl:gap-8">
+                <div className="grid min-w-0 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4" ref={parent}>
+                    {cards}
+                </div>
+                {user && <PolicyPanel key={user.id} user={user} savedUrls={new Set(links.map(link => link.url))} onSave={savePolicy} />}
             </div>
         </section>
     )
