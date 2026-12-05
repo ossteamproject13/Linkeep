@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { AppHeader } from '@/components/AppHeader'
 import { Links } from '@/components/Links'
-import { isValidHttpUrl, fetchUrlMetadata, formatUrl, saveTextAsFile, readStoredLinks } from '@/utils/common'
+import { isValidHttpUrl, fetchUrlMetadata, formatUrl, saveTextAsFile, readStoredLinks, addBookmark } from '@/utils/common'
 import { toast, Toaster } from 'react-hot-toast'
 import { NextSeo } from 'next-seo'
 import Swal from 'sweetalert2'
@@ -14,30 +14,20 @@ export default function Home() {
   const importFile = useRef(null)
   const [url, setUrl] = useState('')
   const [links, setLinks] = useState([])
-  const [hasValidUrl, setHasValidUrl] = useState(false)
   const [showSpinner, setShowSpinner] = useState(false);
   const [editingLinkId, setEditingLinkId] = useState(null)
+  const hasValidUrl = isValidHttpUrl(formatUrl(url)?.href)
+  const search = editingLinkId === null && !hasValidUrl ? url : ''
 
   useEffect(() => {
     textInput.current.focus()
     setLinks(readStoredLinks())
-  }, [])
-
-  useEffect(() => {
-    const formattedUrl = url !== '' ? formatUrl(url) : undefined
-    const validUrl = isValidHttpUrl(formattedUrl?.href)
-    const storedLinks = readStoredLinks()
-
-    setHasValidUrl(validUrl)
-
-    if (editingLinkId === null && url !== '' && !validUrl) {
-      const query = url.toLowerCase()
-      setLinks(storedLinks.filter(link => link.title?.toLowerCase().includes(query)))
-    } else {
-      setLinks(storedLinks)
-      textInput.current?.focus()
+    function syncBookmarks(event) {
+      if (event.key === 'links' || event.key === null) setLinks(readStoredLinks())
     }
-  }, [url, editingLinkId])
+    window.addEventListener('storage', syncBookmarks)
+    return () => window.removeEventListener('storage', syncBookmarks)
+  }, [])
 
   useEffect(() => {
     if (editingLinkId !== null) {
@@ -113,6 +103,18 @@ export default function Home() {
     setLinks(links)
     setUrl('')
     setEditingLinkId(null)
+  }
+
+  function savePolicy({ title, summary, url }) {
+    try {
+      const stored = readStoredLinks()
+      const next = addBookmark({ title, summary, url }, stored)
+      setLinks(next)
+      if (next === stored) toast('이미 저장된 북마크입니다.')
+      else toast.success('북마크에 저장했습니다.')
+    } catch {
+      toast.error('북마크를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.')
+    }
   }
 
   function deleteLink(id) {
@@ -263,10 +265,7 @@ export default function Home() {
         toastOptions={{ style: { borderRadius: 0 } }}
       />
 
-      <AppHeader />
-
-      {/* 링크 입력창, 저장, 내보내기/가져오기 */}
-      <section className="max-w-7xl mx-auto px-8 pt-8">
+      <AppHeader>
         <div className="flex gap-2">
           <input
             type="text"
@@ -287,8 +286,9 @@ export default function Home() {
               : (editingLinkId !== null ? '업데이트' : '저장')}
           </button>
         </div>
+      </AppHeader>
 
-        <div className="flex justify-end gap-4 mt-1.5 text-[13px]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 flex justify-end gap-4 mt-1.5 text-[13px]">
           {editingLinkId !== null && (
             <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
           )}
@@ -300,11 +300,10 @@ export default function Home() {
             type="file"
             onChange={handleImportFile}
           />
-        </div>
-      </section>
+      </div>
 
       <Links links={links} deleteLink={deleteLink} updateLink={updateLink} isSaving={showSpinner}
-        isSearching={editingLinkId === null && url !== '' && !hasValidUrl} />
+        search={search} savePolicy={savePolicy} />
     </>
   )
 }

@@ -9,7 +9,12 @@ export function getAccessCode() {
         return configured
     }
 
-    // Both API routes share this code, including across development reloads.
+    // 배포 환경에서는 서버(인스턴스)마다 코드가 달라지면 로그인한 사용자도 401을 받으므로 필수로 둔다.
+    if (process.env.NODE_ENV === 'production') {
+        throw new Error('ACCESS_CODE 환경 변수를 설정해 주세요.')
+    }
+
+    // 개발 중에는 임시 코드를 만들고, 코드 변경으로 모듈이 다시 로드돼도 유지한다.
     if (!globalThis[ACCESS_CODE_KEY]) {
         globalThis[ACCESS_CODE_KEY] = randomBytes(32).toString('hex')
     }
