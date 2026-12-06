@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { AppHeader } from '@/components/AppHeader'
 import { Links } from '@/components/Links'
-import { Placeholder } from '@/components/Placeholder'
-import { isValidHttpUrl, fetchUrlMetadata, formatUrl, saveTextAsFile, readStoredLinks } from '@/utils/common'
+import { isValidHttpUrl, fetchUrlMetadata, formatUrl, saveTextAsFile, readStoredLinks, addBookmark } from '@/utils/common'
 import { toast, Toaster } from 'react-hot-toast'
 import { NextSeo } from 'next-seo'
 import Swal from 'sweetalert2'
@@ -15,44 +14,55 @@ export default function Home() {
   const importFile = useRef(null)
   const [url, setUrl] = useState('')
   const [links, setLinks] = useState([])
-  const [hasValidUrl, setHasValidUrl] = useState(false)
   const [showSpinner, setShowSpinner] = useState(false);
+  const [editingLinkId, setEditingLinkId] = useState(null)
+  const hasValidUrl = isValidHttpUrl(formatUrl(url)?.href)
+  const search = editingLinkId === null && !hasValidUrl ? url : ''
 
   useEffect(() => {
     textInput.current.focus()
     setLinks(readStoredLinks())
+    function syncBookmarks(event) {
+      if (event.key === 'links' || event.key === null) setLinks(readStoredLinks())
+    }
+    window.addEventListener('storage', syncBookmarks)
+    return () => window.removeEventListener('storage', syncBookmarks)
   }, [])
 
   useEffect(() => {
-    setHasValidUrl(false)
-    let formattedUrl
-
-    if (url !== '') {
-      formattedUrl = formatUrl(url);
+    if (editingLinkId !== null) {
+      textInput.current?.focus()
+      textInput.current?.select()
     }
+  }, [editingLinkId])
 
-    if (url !== '' && !isValidHttpUrl(formattedUrl?.href)) {
-      const query = url.toLowerCase()
-      setLinks(readStoredLinks().filter(link => link.title?.toLowerCase().includes(query)))
-    }
+  function updateLink(link) {
+    if (showSpinner) return
 
-    if (url === '' || isValidHttpUrl(formattedUrl?.href)) {
-      setLinks(readStoredLinks())
-      textInput.current.focus()
-    }
+    setEditingLinkId(link.id)
+    setUrl(link.url)
+    textInput.current?.focus()
+  }
 
-    if (isValidHttpUrl(formattedUrl?.href)) {
-      setHasValidUrl(true)
-    }
-  }, [url])
+  function cancelUpdate() {
+    setEditingLinkId(null)
+    setUrl('')
+    textInput.current?.focus()
+  }
 
   const handleChange = (event) => {
     setUrl(event.target.value)
   };
 
   const handleKeyDown = async (event) => {
+    if (event.key === 'Escape' && editingLinkId !== null && !event.nativeEvent.isComposing && !showSpinner) {
+      cancelUpdate()
+      return
+    }
+
     if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-      saveLink()
+      event.preventDefault()
+      await saveLink()
     }
   };
 
@@ -62,44 +72,59 @@ export default function Home() {
     const formattedUrl = formatUrl(url);
 
     if (!isValidHttpUrl(formattedUrl)) {
-      toast.error('Please enter a valid URL');
+      toast.error('올바른 URL을 입력해 주세요.');
       return
     }
 
-    if (checkLinkExists(formattedUrl)) {
-      toast.error('Bam! You already have this link saved');
+    if (checkLinkExists(formattedUrl, editingLinkId)) {
+      toast.error('이런! 이미 저장된 링크입니다.');
       return
     }
 
     setShowSpinner(true)
     try {
-      const savedLinks = await fetchUrlMetadata(formattedUrl)
-      reloadLinks(savedLinks)
+      const savedLinks = await fetchUrlMetadata(formattedUrl, editingLinkId)
+      reloadLinks(savedLinks, editingLinkId !== null)
     } catch (error) {
-      toast.error('Could not save the link. Check your browser storage.')
+      toast.error(editingLinkId !== null
+        ? '북마크를 업데이트하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'
+        : '링크를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.')
     } finally {
       setShowSpinner(false)
       textInput.current?.focus()
     }
   }
   
-  function reloadLinks(links) {
+  function reloadLinks(links, isUpdating = false) {
     if (!Array.isArray(links))
       return
     
-    toast.success('Link saved!')
+    toast.success(isUpdating ? '북마크가 업데이트되었습니다.' : '북마크가 저장되었습니다.')
     setLinks(links)
     setUrl('')
+    setEditingLinkId(null)
+  }
+
+  function savePolicy({ title, summary, url }) {
+    try {
+      const stored = readStoredLinks()
+      const next = addBookmark({ title, summary, url }, stored)
+      setLinks(next)
+      if (next === stored) toast('이미 저장된 북마크입니다.')
+      else toast.success('북마크에 저장했습니다.')
+    } catch {
+      toast.error('북마크를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.')
+    }
   }
 
   function deleteLink(id) {
     Dialog.fire({
-      text: 'Are you sure you want to delete this link?',
+      text: '북마크를 삭제하시겠습니까?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#d33',
-			cancelButtonColor: '#8e77e5',
-      confirmButtonText: 'Yes, delete it!',
+      confirmButtonText: '삭제',
+      cancelButtonText: '취소',
       showClass: {
         backdrop: 'swal2-noanimation', // disable backdrop animation
         popup: '',                     // disable popup animation
@@ -114,26 +139,27 @@ export default function Home() {
         const filteredLinks = links.filter(link => link.id !== id)
         localStorage.setItem('links', JSON.stringify(filteredLinks))
         setLinks(filteredLinks)
-        toast.success('Link deleted!')
+        if (editingLinkId === id) cancelUpdate()
+        toast.success('북마크가 삭제되었습니다.')
       }
     })
   }
 
-  function checkLinkExists(url) {
-    return readStoredLinks().some(link => link.url === (url.href ?? String(url)))
+  function checkLinkExists(url, excludedId = null) {
+    return readStoredLinks().some(link => link.id !== excludedId && link.url === (url.href ?? String(url)))
   }
 
   function exportBookmarks() {
     const links = readStoredLinks()
 
     if (links.length === 0) {
-      toast.error('No bookmarks to be exported!')
+      toast.error('내보낼 북마크가 없습니다!')
       return
     }
 
     saveTextAsFile(
       JSON.stringify(links),
-      'linksnatch-bookmarks-' + Math.floor(Date.now() / 1000) + '.json'
+      'linkeep-bookmarks-' + Math.floor(Date.now() / 1000) + '.json'
     )
   }
 
@@ -149,7 +175,7 @@ export default function Home() {
     }
 
     if (fileObj.type !== 'application/json' && !fileObj.name.toLowerCase().endsWith('.json')) {
-      toast.error('Not a valid file.')
+      toast.error('올바른 파일이 아닙니다.')
       event.target.value = null
       return
     }
@@ -163,25 +189,27 @@ export default function Home() {
         if (!Array.isArray(importedLinks) || importedLinks.some(link =>
           !link || typeof link.id !== 'string' ||
           typeof link.url !== 'string' || !isValidHttpUrl(link.url) ||
-          (link.title != null && typeof link.title !== 'string')
+          (link.title != null && typeof link.title !== 'string') ||
+          (link.summary != null && typeof link.summary !== 'string') ||
+          (link.tag != null && typeof link.tag !== 'string')
         )) {
           throw new Error('Invalid bookmarks')
         }
       } catch (error) {
-        toast.error('Not a valid bookmarks file.')
+        toast.error('올바른 북마크 파일이 아닙니다.')
         return
       }
 
       const existingLinks = readStoredLinks()
       if (existingLinks.length > 0) {
         Dialog.fire({
-          text: 'Do you want to merge the imported links with your existing links?',
+          text: '가져온 북마크를 기존 북마크와 합치시겠습니까?',
           icon: 'warning',
           showCancelButton: true,
           confirmButtonColor: '#d33',
           cancelButtonColor: '#8e77e5',
-          confirmButtonText: 'Yes, merge it!',
-          cancelButtonText: 'No',
+          confirmButtonText: '합치기',
+          cancelButtonText: '취소',
           showClass: {
             backdrop: 'swal2-noanimation', // disable backdrop animation
             popup: '',                     // disable popup animation
@@ -209,16 +237,18 @@ export default function Home() {
 
           localStorage.setItem('links', JSON.stringify(importedLinks))
           setLinks(importedLinks)
-          toast.success('Bookmarks imported!')
+          cancelUpdate()
+          toast.success('북마크를 가져왔습니다.')
         })
       } else {
         localStorage.setItem('links', JSON.stringify(importedLinks))
         setLinks(importedLinks)
-        toast.success('Bookmarks imported!')
+        cancelUpdate()
+        toast.success('북마크를 가져왔습니다.')
       }
     };
 
-    fileReader.onerror = () => toast.error('Could not read the bookmarks file.')
+    fileReader.onerror = () => toast.error('파일을 읽지 못했습니다.')
     fileReader.readAsText(fileObj)
     event.target.value = null;
   }
@@ -232,16 +262,16 @@ export default function Home() {
       <Toaster
         position="top-center"
         reverseOrder={false}
+        toastOptions={{ style: { borderRadius: 0 } }}
       />
 
-      <AppHeader />
-
-      <div className="container mx-auto px-4 flex justify-center mt-10">
-        <div className="relative lg:w-1/2 w-full">
+      <AppHeader>
+        <div className="flex gap-2">
           <input
             type="text"
-            className={`w-full border bg-gray-100 border-slate-300 dark:border-slate-600 outline-none focus:outline-none focus:ring lg:flex items-center text-sm sm:text-lg md:text-lg leading-6 text-slate-600 dark:text-slate-300 rounded-2xl shadow-sm py-4 px-4 pr-3 hover:ring-slate-300 dark:bg-slate-800 dark:highlight-white/5 dark:hover:bg-slate-700 ${hasValidUrl ? "focus:ring-green-300 ring-green-300" : ""}`}
-            placeholder="Paste your link here or search bookmarks..."
+            className={`flex-1 min-w-0 h-12 px-4 text-[15px] bg-page border outline-none focus:border-ink ${hasValidUrl ? 'border-ink' : 'border-field'}`}
+            placeholder={editingLinkId !== null ? '새 URL을 입력하고 Enter를 눌러 업데이트하세요' : '링크를 붙여넣거나 북마크를 검색하세요'}
+            aria-label={editingLinkId !== null ? '업데이트할 URL 입력' : '링크 붙여넣기 또는 검색'}
             id="url"
             name="url"
             value={url}
@@ -250,49 +280,30 @@ export default function Home() {
             onKeyDown={handleKeyDown}
             disabled={showSpinner}
           />
-
-          <div className="flex justify-center gap-5 mt-5">
-            <button type="button" onClick={() => exportBookmarks()} className="py-1 px-2 inline-flex justify-center items-center gap-1 rounded-md border border-transparent font-semibold bg-purple-500 dark:bg-purple-900 text-white hover:bg-purple-600 dark:hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all text-xs dark:focus:ring-offset-gray-800">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-4">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15m0-3l-3-3m0 0l-3 3m3-3V15" />
-              </svg>
-              Export bookmarks
-            </button>
-            <input
-              style={{display: 'none'}}
-              ref={importFile}
-              type="file"
-              onChange={handleImportFile}
-            />
-            <button type="button" onClick={importBookmarks} className="py-1 px-2 inline-flex justify-center items-center gap-1 rounded-md border border-transparent font-semibold bg-purple-500 dark:bg-purple-900 text-white hover:bg-purple-600 dark:hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all text-xs dark:focus:ring-offset-gray-800">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-4">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15M9 12l3 3m0 0l3-3m-3 3V2.25" />
-              </svg>
-              Import bookmarks
-            </button>
-          </div>
-          
-          <button type="button" className={`absolute right-3 top-4 sm:top-5 md:top-5 ${hasValidUrl && !showSpinner ? "show" : "hidden"}`} onClick={() => saveLink()}>
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-6 h-6 stroke-gray-500 hover:stroke-gray-700">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-            </svg>
+          <button type="button" className="h-12 px-6 bg-btn text-btn-text font-semibold disabled:opacity-60" onClick={() => saveLink()} disabled={showSpinner}>
+            {showSpinner
+              ? (editingLinkId !== null ? '업데이트 중…' : '저장 중…')
+              : (editingLinkId !== null ? '업데이트' : '저장')}
           </button>
-
-          {showSpinner && (
-            <div className="animate-spin inline-block w-6 h-6 border-[3px] border-current border-t-transparent text-violet-400 rounded-full absolute right-3 top-4 sm:top-5 md:top-5" role="status" aria-label="loading">
-              <span className="sr-only">Loading...</span>
-            </div>
-          )}
         </div>
+      </AppHeader>
+
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 flex justify-end gap-4 mt-1.5 text-[13px]">
+          {editingLinkId !== null && (
+            <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
+          )}
+          <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={() => exportBookmarks()}>내보내기</button>
+          <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={importBookmarks} disabled={showSpinner}>가져오기</button>
+          <input
+            style={{display: 'none'}}
+            ref={importFile}
+            type="file"
+            onChange={handleImportFile}
+          />
       </div>
 
-      {links?.length > 0 && (
-        <Links links={links} deleteLink={deleteLink} />
-      )}
-
-      {links.length === 0 && (
-        <Placeholder />
-      )}
+      <Links links={links} deleteLink={deleteLink} updateLink={updateLink} isSaving={showSpinner}
+        search={search} savePolicy={savePolicy} />
     </>
   )
 }

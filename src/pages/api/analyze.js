@@ -1,10 +1,13 @@
 import * as cheerio from "cheerio";
+import { hasValidAccessCode } from "@/utils/serverAuth";
+import { TAGS } from "@/data/tags";
 
 const MAX_CONTENT_LENGTH = 3000;
-const TAGS = ["뉴스", "개발", "디자인", "학습", "영상", "쇼핑", "생활", "기타"];
 
 // BizRouter에 본문을 보내 요약과 태그를 받는다. 실패하면 null을 돌려준다.
 async function analyzeWithAI(title, content) {
+  if (!process.env.BIZROUTER_API_KEY) return null;
+
   try {
     const response = await fetch("https://api.bizrouter.ai/v1/chat/completions", {
       method: "POST",
@@ -45,10 +48,14 @@ async function analyzeWithAI(title, content) {
 }
 
 export default async function handler(req, res) {
-  const { url, code } = req.query;
+  const { url } = req.query;
+  const authorization = req.headers?.authorization;
+  const code = typeof authorization === "string"
+    ? authorization.match(/^Bearer\s+(.+)$/i)?.[1]
+    : req.query.code;
 
   // 로그인할 때 받은 코드가 없거나 틀리면 접근 불가 처리
-  if (!code || code !== process.env.ACCESS_CODE) {
+  if (!hasValidAccessCode(code)) {
     return res.status(401).json({ error: "접근 코드가 올바르지 않습니다." });
   }
 

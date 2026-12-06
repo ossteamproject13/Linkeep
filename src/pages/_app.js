@@ -1,13 +1,15 @@
 import '@/styles/globals.css'
 import { useEffect } from 'react'
+import { applyTheme } from '@/utils/common'
 import { NextSeo, DefaultSeo } from 'next-seo'
 import { publicRuntimeConfig } from 'next.config'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { AuthGuard } from '@/components/AuthGuard'
 
 export default function App({ Component, pageProps }) {
+  // 헤더가 없는 페이지(로그인)에서도 저장된 테마를 적용
   useEffect(() => {
-    import('preline')
+    applyTheme(localStorage.getItem('hs_theme') || 'default')
   }, [])
 
   return (
