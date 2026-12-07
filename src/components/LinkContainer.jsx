@@ -9,7 +9,11 @@ export function LinkContainer({
     const domain = extractDomainName(link.url ?? '')
 
     return (
-        <article className="border border-line p-5 min-h-[220px] flex flex-col gap-2.5">
+        <article className="bookmark-card">
+            <a className="bookmark-cover" href={link.url} target="_blank" rel="noopener noreferrer" aria-label={link.title || domain}>
+                <span aria-hidden="true">{domain.replace(/^www\./, '').split('.')[0]}</span>
+            </a>
+            <div className="bookmark-details">
             <div className="flex items-center gap-1.5 text-[13px] text-sub">
                 <img src={'https://' + domain + '/favicon.ico'} alt="" className="w-4 h-4" onError={(e) => e.target.style.display = 'none'} />
                 <span>{domain}</span>
@@ -33,6 +37,7 @@ export function LinkContainer({
                     <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={() => updateLink(link)} disabled={isSaving}>업데이트</button>
                     <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={() => deleteLink(link.id)} disabled={isSaving}>삭제</button>
                 </div>
+            </div>
             </div>
         </article>
     )

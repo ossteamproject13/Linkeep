@@ -265,8 +265,15 @@ export default function Home() {
         toastOptions={{ style: { borderRadius: 0 } }}
       />
 
-      <AppHeader>
-        <div className="flex gap-2">
+      <AppHeader />
+      <main className="library-shell">
+        <div className="library-intro">
+          <h1>좋아하는 링크를,<br /><span>한곳에 모아두세요.</span></h1>
+          <p>영감을 저장하고, 필요할 때 꺼내보세요.</p>
+        </div>
+        <div className="library-tools">
+        <div className="link-entry">
+          <span aria-hidden="true" className="link-symbol">↗</span>
           <input
             type="text"
             className={`flex-1 min-w-0 h-12 px-4 text-[15px] bg-page border outline-none focus:border-ink ${hasValidUrl ? 'border-ink' : 'border-field'}`}
@@ -283,12 +290,12 @@ export default function Home() {
           <button type="button" className="h-12 px-6 bg-btn text-btn-text font-semibold disabled:opacity-60" onClick={() => saveLink()} disabled={showSpinner}>
             {showSpinner
               ? (editingLinkId !== null ? '업데이트 중…' : '저장 중…')
-              : (editingLinkId !== null ? '업데이트' : '저장')}
+              : (editingLinkId !== null ? '업데이트' : '링크 저장')}
           </button>
         </div>
-      </AppHeader>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 flex justify-end gap-4 mt-1.5 text-[13px]">
+
+      <div className="transfer-tools">
           {editingLinkId !== null && (
             <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
           )}
@@ -302,8 +309,10 @@ export default function Home() {
           />
       </div>
 
+        </div>
       <Links links={links} deleteLink={deleteLink} updateLink={updateLink} isSaving={showSpinner}
         search={search} savePolicy={savePolicy} />
+      </main>
     </>
   )
 }
