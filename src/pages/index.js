@@ -3,6 +3,7 @@ import { AppHeader } from '@/components/AppHeader'
 import { Links } from '@/components/Links'
 import { isValidHttpUrl, fetchUrlMetadata, formatUrl, saveTextAsFile, readStoredLinks, addBookmark } from '@/utils/common'
 import { toast, Toaster } from 'react-hot-toast'
+import { PUBLIC_TAG } from '@/data/tags'
 import { NextSeo } from 'next-seo'
 import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
@@ -108,7 +109,7 @@ export default function Home() {
   function savePolicy({ title, summary, url }) {
     try {
       const stored = readStoredLinks()
-      const next = addBookmark({ title, summary, url }, stored)
+      const next = addBookmark({ title, summary, url, tag: PUBLIC_TAG }, stored)
       setLinks(next)
       if (next === stored) toast('이미 저장된 북마크입니다.')
       else toast.success('북마크에 저장했습니다.')
