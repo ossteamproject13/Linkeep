@@ -24,6 +24,9 @@ Vercel URL: https://linkeep-nado.vercel.app/
 2. 북마크 내보내기/가져오기, 다크모드
 3. 로그인: 등록된 계정만 사용할 수 있다.
 4. AI(BizRouter LLM API)로 세 줄 요약과 태그 생성
+5. 북마크 수정(업데이트)
+6. 태그 필터
+7. 연령별 공공정보 패널: 청소년은 커리어넷, 청년은 온통청년, 35세 이상은 복지로 정보를 보여 주고, 원하는 항목은 북마크로 저장할 수 있다.
 
 원본 프로젝트: LinkSnatch
 
@@ -43,18 +46,25 @@ cd Linkeep
 npm install
 ```
 
-프로젝트 루트에 `.env.local` 파일을 만들고 아래 값을 넣는다.
+`.env.example`을 복사해 프로젝트 루트에 `.env.local` 파일을 만들고 아래 값을 넣는다.
+
+```bash
+cp .env.example .env.local
+```
 
 ```env
-BIZROUTER_API_KEY=BizRouter에서 발급받은 API 키
 ACCESS_CODE=임의의 긴 문자열
+BIZROUTER_API_KEY=BizRouter에서 발급받은 API 키
+CAREERNET_API_KEY=커리어넷 오픈API 인증키
+YOUTH_POLICY_API_KEY=온통청년 청년정책 API 인증키
+WELFARE_API_KEY=공공데이터포털 한국사회보장정보원 복지서비스 API 인증키
 ```
 
 ```bash
 npm run dev
 ```
 
-http://localhost:3000 에 접속한 뒤 로그인한다.
+http://localhost:3000 에 접속한 뒤 로그인한다. 테스트 계정은 전도원 또는 조나은에게 문의한다.
 
 ## Changes
 
@@ -63,3 +73,8 @@ http://localhost:3000 에 접속한 뒤 로그인한다.
 3. AI 요약/태그 생성: 추출한 본문을 BizRouter로 보내 세 줄 요약과 태그(뉴스, 개발, 디자인, 학습, 영상, 쇼핑, 생활, 기타 중 하나)를 받는다. AI가 실패해도 북마크는 제목으로 저장된다.
 4. 로그인: 로그인 화면을 추가하고, 로그인하지 않으면 메인 화면에 들어갈 수 없게 했다.
 5. 로그인 서버 확인 및 접근 코드: 비밀번호 확인을 서버(/api/login)로 옮기고, 로그인한 사용자만 AI 분석 API를 사용할 수 있게 했다.
+6. 북마크 수정: 저장한 북마크의 URL을 새 URL로 바꿀 수 있다.
+7. 태그 필터: 고정 태그 8개와 전체 버튼으로 북마크를 태그별로 골라 볼 수 있다.
+8. 연령별 공공정보 패널: 로그인한 계정의 나이에 따라 청소년(19세 미만)은 커리어넷 진로 정보, 청년(19~34세)은 온통청년 정책, 장년(35세 이상)은 복지로 복지 서비스를 보여 준다. 한 페이지에 3개씩 넘겨 볼 수 있고, 서버에서 1시간 동안 캐시한다.
+9. UI 개선: Tailwind CSS로 테마 색과 다크 모드를 정리하고, 직각 디자인과 한국어로 화면을 통일했다.
+10. About 페이지: 서비스 소개를 한국어로 새로 쓰고, 원작 About 페이지는 `/about/linksnatch`에 남겨 링크로 연결했다.
