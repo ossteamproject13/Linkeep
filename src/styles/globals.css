@@ -13,7 +13,7 @@
     --input-border: #d6d6d0;/* 입력창 테두리 */
     --button-bg: #1b1b1f;   /* 저장 버튼 배경 */
     --button-text: #ffffff; /* 저장 버튼 글자 */
-    --accent: #b4470f;      /* 공공 정보 패널 위쪽 선 */
+    --accent: #8050cb;      /* 공공 정보 패널 위쪽 선 */
     --error: #c62828;       /* 오류 문구 */
 }
 
@@ -26,7 +26,7 @@ html.dark {
     --input-border: #4a4a4a;
     --button-bg: #ece8df;
     --button-text: #121212;
-    --accent: #e0703a;
+    --accent: #c5a0ff;
     --error: #ff8a80;
 }
 
@@ -45,20 +45,100 @@ html.dark {
 }
 
 .swal2-popup {
-    border-radius: 0 !important;
+    border-radius: 12px !important;
     background: var(--bg) !important;
     color: var(--text) !important;
     border: 1px solid var(--border) !important;
-    width: 360px !important;
+    width: min(360px, 100%) !important;
 }
 
 .swal2-confirm,
 .swal2-cancel {
-    border-radius: 0 !important;
+    border-radius: 12px !important;
 }
 
 /* 취소 버튼: 저장 버튼과 같은 흑백 */
 .swal2-cancel {
     background: var(--button-bg) !important;
     color: var(--button-text) !important;
+}
+
+:root {
+    --canvas: #faf8f7;
+    --tint: #efe6ff;
+}
+html.dark {
+    --canvas: #17151c;
+    --tint: #362947;
+}
+body { background-color: var(--canvas); color: var(--text); }
+.site-header { background: var(--bg); }
+.site-header > div, .library-shell { width: min(90%, 1380px); margin-inline: auto; }
+.site-header > div { padding: 12px 0; gap: 8px; }
+.site-header nav { flex-wrap: wrap; }
+.site-header nav span { background: var(--tint); border-radius: 99px; padding: 5px 10px; }
+.library-shell { padding-block: clamp(28px, 4vw, 64px) 60px; }
+.library-intro h1 { font-size: clamp(32px, 3.8vw, 58px); line-height: 1.13; font-weight: 700; letter-spacing: -.055em; }
+.library-intro h1 span { color: var(--accent); }
+.library-intro p { margin-top: 10px; color: var(--text-sub); }
+.library-tools, .link-entry, .transfer-tools, .collection-toolbar, .tag-filters, .view-controls { display: flex; align-items: center; }
+.library-tools { gap: 16px; flex-wrap: wrap; margin-block: 24px 34px; }
+.link-entry { flex: 1 1 440px; min-width: 0; gap: 4px; border: 1px solid var(--input-border); border-radius: 12px; padding: 4px; background: var(--bg); }
+.link-entry:focus-within { border-color: var(--accent); }
+.link-symbol { color: var(--accent); margin-left: 12px; font-size: 22px; }
+.link-entry input { border: 0; padding-inline: 8px; height: 42px; }
+.link-entry button, .transfer-tools button { white-space: nowrap; border-radius: 8px; }
+.link-entry button { height: 42px; padding-inline: 18px; }
+.transfer-tools { flex-wrap: wrap; gap: 8px; }
+.transfer-tools button { padding: 10px 14px; border: 1px solid var(--border); background: var(--bg); font-size: 14px; }
+.collection-toolbar { gap: 12px 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.collection-toolbar h2 { font-size: 22px; font-weight: 700; }
+.collection-toolbar h2 span { font-size: 13px; vertical-align: middle; background: var(--tint); border-radius: 20px; padding: 3px 9px; }
+.tag-filters { flex-wrap: wrap; gap: 5px; }
+.tag-filters button, .view-controls button { border: 1px solid var(--border); padding: 5px 10px; border-radius: 20px; text-decoration: none; }
+button[aria-pressed="true"] { background: var(--tint); color: var(--accent); }
+.view-controls { margin-left: auto; gap: 3px; }
+.view-controls button { border-radius: 7px; font-size: 17px; }
+.bookmark-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; min-width: 0; }
+.bookmark-grid.list-view { grid-template-columns: 1fr; }
+.bookmark-card, .library-collection aside, .library-collection .border-dashed, [aria-labelledby="login-heading"]:is(section) {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 15px;
+}
+.bookmark-card { min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
+.bookmark-cover { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; padding: 18px; height: 116px; background: #e8ddf6; color: #352844; }
+.bookmark-cover::after { content: ""; position: absolute; z-index: -1; width: 85%; height: 230%; right: -22%; top: -60%; border-radius: 50%; transform: rotate(36deg); background: linear-gradient(135deg, #ffffffa8, #79659650); }
+.bookmark-card:nth-child(3n+2) .bookmark-cover { background: #e3e1db; color: #41403e; }
+.bookmark-card:nth-child(3n) .bookmark-cover { background: #c5d5bd; color: #344635; }
+.bookmark-cover span { font: 36px/1.1 Georgia, serif; letter-spacing: -.05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bookmark-details { display: flex; flex: 1; flex-direction: column; gap: 7px; padding: 15px; overflow-wrap: anywhere; }
+.bookmark-details > div:last-child { flex-wrap: wrap; gap: 4px; }
+.list-view .bookmark-card { flex-direction: row; }
+.list-view .bookmark-cover { width: 26%; height: auto; flex-shrink: 0; }
+.library-collection aside { background: linear-gradient(160deg, var(--tint), var(--bg) 42%); overflow-wrap: anywhere; }
+.about-content { max-width: 78ch; overflow-wrap: anywhere; }
+section[aria-labelledby="login-heading"] input, section[aria-labelledby="login-heading"] button { border-radius: 9px; }
+:where(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 태블릿 (1024px 이하): 손가락으로 누르기 쉽게 버튼을 키우고, 태그 줄을 따로 내림 */
+@media (max-width: 1024px) {
+    /* 제목·보기 버튼은 윗줄, 태그 버튼은 아랫줄 한 줄 전체 */
+    .tag-filters { order: 1; flex-basis: 100%; gap: 8px; }
+    /* 터치 영역: 높이 40~44px 이상 */
+    .tag-filters button { min-height: 40px; padding-inline: 14px; }
+    .view-controls button { min-width: 40px; min-height: 40px; }
+    .transfer-tools button { min-height: 44px; }
+    .bookmark-details button { min-height: 40px; padding-inline: 4px; }
+    .site-header nav a, .site-header nav button { padding-block: 10px; }
+    /* iPad 등에서 입력창을 누를 때 화면이 확대되지 않게 16px 이상 */
+    .link-entry input { font-size: 16px; }
+}
+
+@media (max-width: 640px) {
+    .site-header > div, .library-shell { width: calc(100% - 32px); }
+    .site-header nav, .site-header > div > div { gap: 7px; }
+    .site-header nav { font-size: 13px; }
+    .library-tools { gap: 8px; margin-bottom: 24px; }
+    .collection-toolbar { gap: 10px; }
+    .bookmark-grid { grid-template-columns: 1fr; }
+    .list-view .bookmark-cover span { font-size: 21px; }
 }

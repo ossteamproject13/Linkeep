@@ -54,7 +54,7 @@ export function AppHeader({ children }) {
     }
 
     return (
-        <header className="border-b border-line">
+        <header className="site-header border-b border-line">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-5">
                     <Link href="/" className="flex items-center gap-2 text-[22px] font-bold">
