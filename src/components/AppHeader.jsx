@@ -1,5 +1,4 @@
 import { publicRuntimeConfig } from "next.config"
-import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
@@ -54,11 +53,11 @@ export function AppHeader({ children }) {
     }
 
     return (
-        <header className="border-b border-line">
+        <header className="site-header border-b border-line">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-5">
                     <Link href="/" className="flex items-center gap-2 text-[22px] font-bold">
-                        <Image src="/linkeep-icon.png" alt="" width={22} height={22} className="dark:invert" />
+                        <span aria-hidden="true" className="logo-mark w-[22px] h-[22px]" />
                         <span>{publicRuntimeConfig.app_name}</span>
                     </Link>
 
@@ -94,11 +93,11 @@ export function AppHeader({ children }) {
 
                 {children && <div className="order-3 w-full md:order-none md:flex-1 md:min-w-0">{children}</div>}
                 <nav className="flex items-center gap-4 text-sm text-sub">
-                    <Link href="/about" className="py-2 hover:text-ink">About</Link>
+                    <Link href="/about" className="py-2 hover:text-[var(--accent)]">About</Link>
                     {user && (
                         <>
-                            <span>{user.id} 님</span>
-                            <button type="button" className="py-2 hover:text-ink" onClick={logout}>로그아웃</button>
+                            <span className="hover:text-[var(--accent)]">{user.id} 님</span>
+                            <button type="button" className="py-2 hover:text-[var(--accent)]" onClick={logout}>로그아웃</button>
                         </>
                     )}
                 </nav>

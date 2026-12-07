@@ -3,6 +3,7 @@ import { AppHeader } from '@/components/AppHeader'
 import { Links } from '@/components/Links'
 import { isValidHttpUrl, fetchUrlMetadata, formatUrl, saveTextAsFile, readStoredLinks, addBookmark } from '@/utils/common'
 import { toast, Toaster } from 'react-hot-toast'
+import { PUBLIC_TAG } from '@/data/tags'
 import { NextSeo } from 'next-seo'
 import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
@@ -108,7 +109,7 @@ export default function Home() {
   function savePolicy({ title, summary, url }) {
     try {
       const stored = readStoredLinks()
-      const next = addBookmark({ title, summary, url }, stored)
+      const next = addBookmark({ title, summary, url, tag: PUBLIC_TAG }, stored)
       setLinks(next)
       if (next === stored) toast('이미 저장된 북마크입니다.')
       else toast.success('북마크에 저장했습니다.')
@@ -262,15 +263,21 @@ export default function Home() {
       <Toaster
         position="top-center"
         reverseOrder={false}
-        toastOptions={{ style: { borderRadius: 0 } }}
+        toastOptions={{ style: { borderRadius: 12 } }}
       />
 
-      <AppHeader>
-        <div className="flex gap-2">
+      <AppHeader />
+      <main className="library-shell">
+        <div className="library-intro">
+          <h1>필요한 링크를 한곳에 모아두세요</h1>
+        </div>
+        <div className="library-tools">
+        <div className={hasValidUrl ? 'link-entry is-valid' : 'link-entry'}>
+          <span aria-hidden="true" className="link-symbol">↗</span>
           <input
             type="text"
-            className={`flex-1 min-w-0 h-12 px-4 text-[15px] bg-page border outline-none focus:border-ink ${hasValidUrl ? 'border-ink' : 'border-field'}`}
-            placeholder={editingLinkId !== null ? '새 URL을 입력하고 Enter를 눌러 업데이트하세요' : '링크를 붙여넣거나 북마크를 검색하세요'}
+            className={`flex-1 min-w-0 h-12 px-4 text-[15px] bg-page outline-none`}
+            placeholder={editingLinkId !== null ? '새 URL을 입력하고 Enter를 눌러 업데이트하세요' : '링크 붙여넣기 또는 검색'}
             aria-label={editingLinkId !== null ? '업데이트할 URL 입력' : '링크 붙여넣기 또는 검색'}
             id="url"
             name="url"
@@ -280,20 +287,20 @@ export default function Home() {
             onKeyDown={handleKeyDown}
             disabled={showSpinner}
           />
-          <button type="button" className="h-12 px-6 bg-btn text-btn-text font-semibold disabled:opacity-60" onClick={() => saveLink()} disabled={showSpinner}>
+          <button type="button" className="h-12 px-6 bg-btn text-btn-text font-semibold transition-colors enabled:hover:bg-[var(--button-hover)] disabled:opacity-60" onClick={() => saveLink()} disabled={showSpinner}>
             {showSpinner
               ? (editingLinkId !== null ? '업데이트 중…' : '저장 중…')
-              : (editingLinkId !== null ? '업데이트' : '저장')}
+              : (editingLinkId !== null ? '업데이트' : '링크 저장')}
           </button>
         </div>
-      </AppHeader>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 flex justify-end gap-4 mt-1.5 text-[13px]">
+
+      <div className="transfer-tools">
           {editingLinkId !== null && (
-            <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
+            <button type="button" className="py-1.5 text-sub hover:text-[var(--accent)]" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
           )}
-          <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={() => exportBookmarks()}>내보내기</button>
-          <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={importBookmarks} disabled={showSpinner}>가져오기</button>
+          <button type="button" className="py-1.5 text-sub hover:text-[var(--accent)]" onClick={() => exportBookmarks()}>내보내기</button>
+          <button type="button" className="py-1.5 text-sub hover:text-[var(--accent)]" onClick={importBookmarks} disabled={showSpinner}>가져오기</button>
           <input
             style={{display: 'none'}}
             ref={importFile}
@@ -302,8 +309,10 @@ export default function Home() {
           />
       </div>
 
+        </div>
       <Links links={links} deleteLink={deleteLink} updateLink={updateLink} isSaving={showSpinner}
         search={search} savePolicy={savePolicy} />
+      </main>
     </>
   )
 }
