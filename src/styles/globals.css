@@ -115,7 +115,6 @@ button[aria-pressed="true"] { background: var(--tint); color: var(--accent); }
 .list-view .bookmark-card { flex-direction: row; }
 .list-view .bookmark-cover { width: 26%; height: auto; flex-shrink: 0; }
 .library-collection aside { background: linear-gradient(160deg, var(--tint), var(--bg) 42%); overflow-wrap: anywhere; }
-.about-content { max-width: 78ch; overflow-wrap: anywhere; }
 section[aria-labelledby="login-heading"] input, section[aria-labelledby="login-heading"] button { border-radius: 9px; }
 :where(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
