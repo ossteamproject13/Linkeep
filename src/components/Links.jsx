@@ -37,10 +37,8 @@ export function Links({
     return (
         <section className="library-collection">
             <div className="collection-toolbar">
-            <h2>저장한 링크 <span>{links.length}</span></h2>
-
             <div className="tag-filters">
-                <button type="button" className={`py-1.5 text-sm hover:text-ink ${selectedTag === null ? 'text-ink font-semibold underline underline-offset-[6px]' : 'text-sub'}`} aria-pressed={selectedTag === null} onClick={() => setSelectedTag(null)}>전체</button>
+                <button type="button" className={`py-1.5 text-sm hover:text-ink ${selectedTag === null ? 'text-ink font-semibold underline underline-offset-[6px]' : 'text-sub'}`} aria-pressed={selectedTag === null} onClick={() => setSelectedTag(null)}>전체 {links.length}</button>
                 {TAGS.map(tag => (
                     <button type="button" key={tag} className={`py-1.5 text-sm hover:text-ink ${selectedTag === tag ? 'text-ink font-semibold underline underline-offset-[6px]' : 'text-sub'}`} aria-pressed={selectedTag === tag} onClick={() => setSelectedTag(tag)}>{tag}</button>
                 ))}

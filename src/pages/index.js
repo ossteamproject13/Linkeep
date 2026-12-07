@@ -262,22 +262,21 @@ export default function Home() {
       <Toaster
         position="top-center"
         reverseOrder={false}
-        toastOptions={{ style: { borderRadius: 0 } }}
+        toastOptions={{ style: { borderRadius: 12 } }}
       />
 
       <AppHeader />
       <main className="library-shell">
         <div className="library-intro">
-          <h1>좋아하는 링크를,<br /><span>한곳에 모아두세요.</span></h1>
-          <p>영감을 저장하고, 필요할 때 꺼내보세요.</p>
+          <h1>필요한 링크를 한곳에 모아두세요</h1>
         </div>
         <div className="library-tools">
-        <div className="link-entry">
+        <div className={hasValidUrl ? 'link-entry is-valid' : 'link-entry'}>
           <span aria-hidden="true" className="link-symbol">↗</span>
           <input
             type="text"
-            className={`flex-1 min-w-0 h-12 px-4 text-[15px] bg-page border outline-none focus:border-ink ${hasValidUrl ? 'border-ink' : 'border-field'}`}
-            placeholder={editingLinkId !== null ? '새 URL을 입력하고 Enter를 눌러 업데이트하세요' : '링크를 붙여넣거나 북마크를 검색하세요'}
+            className={`flex-1 min-w-0 h-12 px-4 text-[15px] bg-page outline-none`}
+            placeholder={editingLinkId !== null ? '새 URL을 입력하고 Enter를 눌러 업데이트하세요' : '링크 붙여넣기 또는 검색'}
             aria-label={editingLinkId !== null ? '업데이트할 URL 입력' : '링크 붙여넣기 또는 검색'}
             id="url"
             name="url"
@@ -287,7 +286,7 @@ export default function Home() {
             onKeyDown={handleKeyDown}
             disabled={showSpinner}
           />
-          <button type="button" className="h-12 px-6 bg-btn text-btn-text font-semibold disabled:opacity-60" onClick={() => saveLink()} disabled={showSpinner}>
+          <button type="button" className="h-12 px-6 bg-btn text-btn-text font-semibold transition-colors enabled:hover:bg-[var(--button-hover)] disabled:opacity-60" onClick={() => saveLink()} disabled={showSpinner}>
             {showSpinner
               ? (editingLinkId !== null ? '업데이트 중…' : '저장 중…')
               : (editingLinkId !== null ? '업데이트' : '링크 저장')}
@@ -297,10 +296,10 @@ export default function Home() {
 
       <div className="transfer-tools">
           {editingLinkId !== null && (
-            <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
+            <button type="button" className="py-1.5 text-sub hover:text-[var(--accent)]" onClick={cancelUpdate} disabled={showSpinner}>업데이트 취소</button>
           )}
-          <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={() => exportBookmarks()}>내보내기</button>
-          <button type="button" className="py-1.5 text-sub hover:text-ink" onClick={importBookmarks} disabled={showSpinner}>가져오기</button>
+          <button type="button" className="py-1.5 text-sub hover:text-[var(--accent)]" onClick={() => exportBookmarks()}>내보내기</button>
+          <button type="button" className="py-1.5 text-sub hover:text-[var(--accent)]" onClick={importBookmarks} disabled={showSpinner}>가져오기</button>
           <input
             style={{display: 'none'}}
             ref={importFile}
