@@ -43,7 +43,7 @@ export function PolicyPanel({ user, savedUrls, onSave }) {
     }, [user.id, request])
 
     return (
-        <aside aria-labelledby="policy-heading" className="min-w-0 border border-line border-t-[3px] border-t-[var(--accent)] bg-page px-5 sm:px-6">
+        <aside aria-labelledby="policy-heading" className="min-w-0 border border-line bg-page px-5 sm:px-6">
             <div className="flex items-baseline justify-between gap-3 border-b border-line py-4">
                 <h2 id="policy-heading" className="text-lg font-bold">{source.heading}</h2>
                 <span className="shrink-0 text-xs text-sub">{source.provider}</span>
@@ -61,13 +61,14 @@ export function PolicyPanel({ user, savedUrls, onSave }) {
                     const saved = savedUrls.has(item.url)
                     return (
                         <article key={item.id} className="border-b border-line py-5">
-                            <h3 className="font-bold leading-snug">{item.title}</h3>
+                            <h3 className="font-bold leading-snug">
+                                <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${item.title} 자세히 보기 (새 창)`} className="hover:underline underline-offset-2">{item.title}</a>
+                            </h3>
                             <p className="mt-2 text-sm leading-relaxed text-sub line-clamp-3">{item.summary}</p>
                             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-                                <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${item.title} 자세히 보기 (새 창)`} className="py-1 underline underline-offset-2">자세히 보기</a>
                                 <button type="button" disabled={saved} onClick={() => onSave(item)}
                                     aria-label={`${item.title} ${saved ? '저장됨' : '북마크에 저장'}`}
-                                    className="py-1 font-semibold hover:underline disabled:text-sub disabled:no-underline">
+                                    className="py-1 font-semibold text-[var(--accent)] hover:underline disabled:text-sub disabled:no-underline">
                                     {saved ? '저장됨' : '북마크에 저장'}
                                 </button>
                             </div>
@@ -77,10 +78,10 @@ export function PolicyPanel({ user, savedUrls, onSave }) {
             </div>
             <nav aria-label="공공정보 페이지" className="flex items-center justify-between gap-3 py-3 text-sm">
                 <button type="button" aria-label="이전 페이지" disabled={loading || page <= 1}
-                    onClick={() => setRequest({ page: page - 1 })} className="py-1 hover:underline disabled:text-sub disabled:opacity-50 disabled:no-underline">‹ 이전</button>
+                    onClick={() => setRequest({ page: page - 1 })} className="policy-page">‹</button>
                 <span aria-live="polite" className="tabular-nums text-sub">{totalPages == null ? '—' : `${totalPages ? page : 0} / ${totalPages}`}</span>
                 <button type="button" aria-label="다음 페이지" disabled={loading || !totalPages || page >= totalPages}
-                    onClick={() => setRequest({ page: page + 1 })} className="py-1 hover:underline disabled:text-sub disabled:opacity-50 disabled:no-underline">다음 ›</button>
+                    onClick={() => setRequest({ page: page + 1 })} className="policy-page">›</button>
             </nav>
         </aside>
     )
