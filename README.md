@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/linkeep-logo-navy.png" alt="Linkeep 로고" width="200"></p>
+
 # 오픈소스 스튜디오 01분반
 
 팀명: 나도
@@ -27,6 +29,12 @@ Vercel URL: https://linkeep-nado.vercel.app/
 5. 북마크 수정(업데이트)
 6. 태그 필터
 7. 연령별 공공정보 패널: 청소년은 커리어넷, 청년은 온통청년, 35세 이상은 복지로 정보를 보여 주고, 원하는 항목은 북마크로 저장할 수 있다.
+
+화면:
+
+| 로그인 | 메인 화면 (북마크 + 공공정보 패널) |
+| --- | --- |
+| ![로그인 화면](docs/images/login.png) | ![메인 화면](docs/images/main.png) |
 
 원본 프로젝트: LinkSnatch
 
