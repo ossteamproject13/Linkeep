@@ -257,7 +257,7 @@ export default function Home() {
   return (
     <>
       <NextSeo
-        title={publicRuntimeConfig.app_name + ' — ' + publicRuntimeConfig.app_short_description}
+        title={publicRuntimeConfig.app_name}
       />
 
       <Toaster
