@@ -16,7 +16,7 @@ export default function About() {
     return (
         <>
             <NextSeo
-                title={"About — " + publicRuntimeConfig.app_name + ' — ' + publicRuntimeConfig.app_short_description}
+                title={"About — " + publicRuntimeConfig.app_name}
             />
 
             <AppHeader />
