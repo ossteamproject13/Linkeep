@@ -8,6 +8,11 @@
 
 22300650 / 전도원
 
+| 팀원 | 담당 기능 |
+| --- | --- |
+| 조나은 | 로그인 화면, 북마크 업데이트 기능, 연령별 공공정보 패널(PolicyPanel, 서버 수집 로직), 반응형 CSS, 문서 정리와 멘토링 관리 |
+| 전도원 | API 키 숨김(서버 함수), cheerio 본문 추출, BizRouter AI 요약과 태그, 서버 로그인과 접근 코드, Tailwind 테마 디자인, 태그 필터, README, 배포 설정 |
+
 ## Team Project. Linkeep (링킵)
 
 ## Deployment
@@ -35,6 +40,23 @@ Vercel URL: https://linkeep-nado.vercel.app/
 | 로그인 | 메인 화면 (북마크 + 공공정보 패널) |
 | --- | --- |
 | ![로그인 화면](docs/images/login.png) | ![메인 화면](docs/images/main.png) |
+
+| 북마크 업데이트 | 태그 필터 (개발) | 모바일 |
+| --- | --- | --- |
+| ![업데이트 화면](docs/images/update.png) | ![태그 필터 화면](docs/images/tag-filter.png) | ![모바일 화면](docs/images/mobile.png) |
+
+사용 기술:
+
+| 분류 | 기술 |
+| --- | --- |
+| Framework | Next.js 13, React 18 |
+| CSS Framework | Tailwind CSS 3.4 (PostCSS, autoprefixer) |
+| HTML 파싱 | cheerio |
+| 알림과 대화상자 | react-hot-toast, sweetalert2 |
+| 기타 라이브러리 | @formkit/auto-animate, next-seo |
+| AI | BizRouter Chat Completions API |
+| 공공 API | 커리어넷 직업백과, 온통청년 청년정책, 한국사회보장정보원 복지서비스 |
+| 배포 | Vercel |
 
 원본 프로젝트: LinkSnatch
 
