@@ -26,13 +26,10 @@ export default function App({ Component, pageProps }) {
           url: publicRuntimeConfig.app_url,
           siteName: publicRuntimeConfig.app_name + ' — ' + publicRuntimeConfig.app_short_description,
           images: [
-            { url: publicRuntimeConfig.app_url + '/linksnatch-cover.png' },
+            { url: publicRuntimeConfig.app_url + '/linkeep-icon.png' },
           ],
         }}
         twitter={{
-          handle: publicRuntimeConfig.app_creator,
-          site: publicRuntimeConfig.app_creator,
-          creator: publicRuntimeConfig.app_creator,
           cardType: 'summary_large_image',
         }}
       />
